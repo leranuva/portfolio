@@ -1,0 +1,90 @@
+name: Portfolio dependency resolution (temporary)
+
+on:
+  push:
+    branches: [chore/portfolio-v2-dependency-resolution]
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    if: github.ref == 'refs/heads/chore/portfolio-v2-dependency-resolution'
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      CONTACT_NOTIFY_ADMIN: 'false'
+      LEAD_FOLLOWUP_EMAILS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, intl, pdo_sqlite, bcmath, zip, gd
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: Prepare test configuration
+        run: cp .env.example .env
+      - name: Resolve affected PHP packages within existing constraints
+        run: |
+          composer update 'filament/*' laravel/framework livewire/livewire laravel/pint guzzlehttp/guzzle guzzlehttp/psr7 kirschbaum-development/eloquent-power-joins league/commonmark league/csv nesbot/carbon nette/php-generator openspout/openspout symfony/error-handler symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/routing vlucas/phpdotenv --with-all-dependencies --minimal-changes --prefer-dist --no-interaction --no-progress
+          composer validate --strict
+          composer audit --locked
+      - name: Resolve affected npm packages without forcing major upgrades
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts
+          npm audit --audit-level=low
+          npm ci
+      - name: Build and test
+        run: |
+          php artisan key:generate --force
+          npm run build
+          php artisan test
+      - name: Prepare allowlisted dependency patch
+        run: |
+          git add -A -- composer.lock package-lock.json public/css/filament public/js/filament public/fonts/filament public/vendor/livewire
+          git diff --cached --stat
+          git diff --cached --check
+          git diff --cached --binary > "$RUNNER_TEMP/dependencies.patch"
+          test -s "$RUNNER_TEMP/dependencies.patch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependencies-patch
+          path: ${{ runner.temp }}/dependencies.patch
+          retention-days: 1
+
+  publish:
+    if: github.ref == 'refs/heads/chore/portfolio-v2-dependency-resolution'
+    needs: resolve
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dependencies-patch
+          path: ${{ runner.temp }}/dependency-patch
+      - name: Publish validated candidate on the isolated branch
+        run: |
+          git apply --index "$RUNNER_TEMP/dependency-patch/dependencies.patch"
+          git diff --cached --name-only -z | python3 -c 'import sys; paths=sys.stdin.buffer.read().split(b"\0"); allowed=(b"public/css/filament/", b"public/js/filament/", b"public/fonts/filament/", b"public/vendor/livewire/"); assert all(p in (b"", b"composer.lock", b"package-lock.json") or p.startswith(allowed) for p in paths)'
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'build(deps): resolve audited dependencies and refresh published assets'
+          git push origin HEAD:refs/heads/chore/portfolio-v2-dependency-resolution
