@@ -1,0 +1,92 @@
+name: Isolated staging smoke (synthetic data)
+on:
+  push:
+    branches: [chore/portfolio-v2-operational-validation]
+    paths: ['.github/workflows/staging-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test-only-password
+          MYSQL_DATABASE: portfolio_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1:8000
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: portfolio_test
+      DB_USERNAME: root
+      DB_PASSWORD: test-only-password
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      QUEUE_CONNECTION: database
+      MAIL_MAILER: log
+      CONTACT_NOTIFY_ADMIN: 'false'
+      LEAD_FOLLOWUP_EMAILS: 'false'
+      BREVO_API_KEY: ''
+      LEAD_WEBHOOK_URL: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, curl, zip, bcmath, intl, pdo_mysql, fileinfo
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and bootstrap isolated application
+        run: |
+          cp .env.example .env
+          composer install --no-interaction --prefer-dist --optimize-autoloader
+          composer check-platform-reqs
+          npm ci
+          npm run build
+          php artisan key:generate
+          php artisan migrate --seed --force
+          php artisan storage:link
+          php artisan config:cache
+          php artisan view:cache
+          php artisan route:cache
+          php artisan serve --host=127.0.0.1 --port=8000 > /tmp/portfolio-smoke.log 2>&1 &
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
+            sleep 1
+          done
+          for path in / /robots.txt /sitemap.xml /recursos/auditoria /admin/login; do
+            curl -fsSL --max-time 30 -o /dev/null -w "%{http_code} %{url_effective}\n" "http://127.0.0.1:8000${path}"
+          done
+      - name: Synthetic MySQL and storage restoration drill
+        run: |
+          set -euo pipefail
+          mkdir -p storage/app/private
+          printf 'synthetic backup test\n' > storage/app/private/restore-probe.txt
+          mysqldump --host=127.0.0.1 --user=root --password="$DB_PASSWORD" --no-tablespaces --single-transaction portfolio_test > /tmp/portfolio-synthetic.sql
+          tar -czf /tmp/portfolio-storage-test.tar.gz -C storage app
+          mysql --host=127.0.0.1 --user=root --password="$DB_PASSWORD" -e 'CREATE DATABASE portfolio_restored'
+          mysql --host=127.0.0.1 --user=root --password="$DB_PASSWORD" portfolio_restored < /tmp/portfolio-synthetic.sql
+          mkdir /tmp/portfolio-restored
+          tar -xzf /tmp/portfolio-storage-test.tar.gz -C /tmp/portfolio-restored
+          cmp storage/app/private/restore-probe.txt /tmp/portfolio-restored/app/private/restore-probe.txt
+          for db in portfolio_test portfolio_restored; do
+            mysql --host=127.0.0.1 --user=root --password="$DB_PASSWORD" --batch --skip-column-names "$db" -e 'SHOW TABLES' > "/tmp/$db.tables"
+          done
+          diff /tmp/portfolio_test.tables /tmp/portfolio_restored.tables
+          echo 'Synthetic SQL import and storage restoration passed'
+      - name: Inspect smoke server log on failure
+        if: failure()
+        run: test ! -f /tmp/portfolio-smoke.log || tail -n 60 /tmp/portfolio-smoke.log
