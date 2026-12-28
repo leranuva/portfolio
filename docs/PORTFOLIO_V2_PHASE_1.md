@@ -23,6 +23,17 @@ El seed de demostración puede volver a insertar registros faltantes; no es un m
 
 El blog conserva Markdown, enlaces seguros e imágenes relativas; los artículos antiguos con HTML embebido pueden requerir revisión editorial antes del despliegue.
 
+## Primera ejecución de CI (27 de diciembre de 2026)
+
+[Run 52219185258](https://github.com/leranuva/portfolio/actions/runs/52219185258), commit `3e8abd8680e37d7161b277d8bc2c4e7de7511530`.
+
+- PHP 8.2: build correcto y 25 pruebas aprobadas (99 aserciones).
+- Composer audit: 106 avisos de seguridad sobre 26 paquetes, incluidos Laravel, Filament, Livewire y componentes Symfony. Existen avisos de severidad alta; se requiere una actualización de dependencias probada y volver a auditar.
+- npm audit: un aviso moderado de Axios; el umbral de fallo alto no se alcanzó.
+- Pint: un archivo con problemas de formato heredados; corregido en el siguiente commit.
+
+Los avisos corresponden a los lockfiles existentes, no prueban que la aplicación haya sido explotada. No desactivar ni ignorar globalmente las comprobaciones. La remediación requiere resolver versiones compatibles mediante Composer y npm, regenerar los lockfiles y activos publicados de Filament/Livewire cuando proceda y repetir todas las pruebas antes del despliegue.
+
 ## Criterios para cerrar la fase
 
 - [ ] Build de producción correcto con Node 22.12+.

@@ -83,7 +83,9 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+          if [[ "$GITHUB_REF" == refs/heads/feature/* ]]; then
+            vendor/bin/pint --test --diff=origin/main
+          elif [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             vendor/bin/pint --test --diff="$BASE_SHA"
           elif [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
             vendor/bin/pint --test --diff=origin/main

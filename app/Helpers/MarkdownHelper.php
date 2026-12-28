@@ -39,7 +39,8 @@ class MarkdownHelper
                 if (str_starts_with($src, '/storage/')) {
                     $src = asset(ltrim($src, '/'));
                 }
-                return '<img' . $attrs . 'src="' . e($src) . '"';
+
+                return '<img'.$attrs.'src="'.e($src).'"';
             },
             $html
         );
