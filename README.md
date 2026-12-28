@@ -8,7 +8,7 @@ Portfolio profesional de Ramiro Núñez Valverde, con proyectos, blog, panel de 
 
 ## Stack
 
-- Laravel 12 y PHP 8.2+
+- Laravel 12 y PHP 8.3+
 - Filament 5, Livewire 4, Blade, Alpine.js y Tailwind CSS 4
 - Vite 7
 - SQLite para desarrollo y pruebas; MySQL para producción
@@ -16,7 +16,7 @@ Portfolio profesional de Ramiro Núñez Valverde, con proyectos, blog, panel de 
 
 ## Instalación local
 
-Requisitos: PHP 8.2+ con las extensiones requeridas por Composer, Composer 2, Node.js 22.12+ (rama 22 en `.nvmrc`) y una base SQLite o MySQL local.
+Requisitos: PHP 8.3+ con las extensiones requeridas por Composer, Composer 2, Node.js 22.12+ (rama 22 en `.nvmrc`) y una base SQLite o MySQL local.
 
 ```bash
 git clone https://github.com/leranuva/portfolio.git
@@ -53,10 +53,10 @@ npm run build
 php artisan test
 vendor/bin/pint --test
 composer audit --locked
-npm audit --audit-level=high
+npm audit --audit-level=info
 ```
 
-PHPUnit utiliza SQLite en memoria. El workflow CI compila el frontend, ejecuta pruebas con PHP 8.2 y 8.3, comprueba formato de cambios y audita los lockfiles. No despliega a producción.
+PHPUnit utiliza SQLite en memoria. El workflow CI compila el frontend, ejecuta pruebas con PHP 8.3 y 8.4, comprueba los requisitos reales de PHP, la coincidencia de assets publicados, el formato de cambios y audita los lockfiles. No despliega a producción.
 
 ## Captación e integraciones
 

@@ -6,8 +6,9 @@ Guía para subir el proyecto a Hostinger usando solo el **File Manager** del pan
 
 ## Requisitos previos
 
-- Cuenta Hostinger con hosting (PHP 8.2+, MySQL)
-- Composer y Node.js instalados en tu PC (para preparar el proyecto)
+- Cuenta Hostinger con hosting (PHP 8.3+, MySQL)
+- Composer y Node.js 22.12+ instalados en tu PC (para preparar el proyecto)
+- Verificar la versión PHP de la web y de la CLI (`php -v`) antes de desplegar Portfolio V2. El lockfile corregido ya no es compatible con PHP 8.2; utiliza PHP 8.3 o 8.4 con parches de seguridad vigentes. No iniciar el despliegue si el entorno no cumple este requisito.
 
 ---
 

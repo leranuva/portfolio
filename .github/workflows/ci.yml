@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.2', '8.3']
+        php: ['8.3', '8.4']
     env:
       APP_ENV: testing
       DB_CONNECTION: sqlite
@@ -51,6 +51,12 @@ jobs:
         run: composer validate --strict
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Verify real PHP platform requirements
+        run: composer check-platform-reqs
+      - name: Verify published assets match the locked dependencies
+        run: |
+          git diff --exit-code -- public/css/filament public/js/filament public/fonts/filament public/vendor/livewire
+          test -z "$(git status --porcelain --untracked-files=all -- public/css/filament public/js/filament public/fonts/filament public/vendor/livewire)"
       - name: Generate ephemeral application key
         run: php artisan key:generate --force
       - name: Install JavaScript dependencies
@@ -97,4 +103,4 @@ jobs:
         run: composer audit --locked
       - name: Audit npm dependencies
         if: ${{ always() }}
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=info
