@@ -73,20 +73,16 @@ Fase 2: identidad visual, tokens de diseño, arquitectura de información y prot
 
 ### Hosting y respaldos
 
-- hPanel del dominio de producción: Business Web Hosting, PHP web 8.3 (compatible con el nuevo mínimo), SSL activo, SSH activo y despliegues registrados desde `main`. No se modificaron la versión PHP, los despliegues ni la configuración de producción.
-- La configuración PHP muestra las extensiones disponibles; no se pudo confirmar su estado efectivo ni la versión CLI: la conexión SSH desde el entorno de trabajo fue denegada. Pendientes: `php -v`, `php -m`, `composer check-platform-reqs --no-dev`, permisos de `storage` y `bootstrap/cache`, configuración efectiva de caché/cola y estado de workers, sin imprimir secretos.
-- Hostinger informa backups diarios (retención de 7 días y semanales de 7 semanas). Se generó y verificó la disponibilidad del respaldo manual a las 18:06 del 28/12/2026 (hora mostrada por hPanel). Archivos: aproximadamente 1.2 GB; el explorador del respaldo mostró el directorio del portfolio y `storage`. Base SQL: aproximadamente 838.7 KB en el panel.
-- La copia SQL se descargó al dispositivo privado, se calculó su SHA-256 y se descomprimió por completo sin error (858800 bytes). No se subió el backup ni su contenido al repositorio. La preparación de la descarga de archivos seguía en curso en hPanel al último control. Ninguna restauración se ejecutó en producción.
-- Falta descargar y verificar el archivo de storage y realizar un ensayo de restauración del backup real en MySQL y filesystem aislados, con datos protegidos y envíos externos desactivados. La comprobación de integridad de gzip no equivale a una importación exitosa.
+Validación operativa parcial. Los detalles privados de infraestructura y respaldo se conservan fuera del repositorio. No se ha modificado ni desplegado la aplicación en producción. El cierre requiere comprobar restauración real en un entorno aislado y confirmar requisitos efectivos del runtime, almacenamiento, caché, colas y seguridad.
 
 ### Staging aislado
 
-En hPanel, el listado de dominios mostraba únicamente el dominio de producción y su alias www; no se identificó un staging asociado. Se ejecutó un ensayo efímero con datos sintéticos de la rama candidata en GitHub Actions (rama separada `chore/portfolio-v2-operational-validation`), sin secretos o datos reales de producción:
+Se ejecutó un ensayo efímero con datos sintéticos de la rama candidata en GitHub Actions (rama separada `chore/portfolio-v2-operational-validation`), sin secretos o datos reales de producción:
 
 - [Run 52405825882](https://github.com/leranuva/portfolio/actions/runs/52405825882): aprobado. PHP 8.3, MySQL 8.0, Composer, build Vite, migraciones y seeder de demostración, cachés de configuración/rutas/vistas y enlace de storage.
 - HTTP 200: `/`, `/robots.txt`, `/sitemap.xml`, `/recursos/auditoria`, `/admin/login`.
 - Exportación e importación SQL sintética en otra base, comparación de tablas y verificación de un archivo de storage restaurado: aprobadas. Correo en log, notificaciones y follow-ups desactivados. No se ejecutaron workers.
-- Esto verifica el entorno de ensayo, no un despliegue en Hostinger. Falta staging protegido e independiente, smoke de navegación autenticada y restauración real, revisión de workers y configuración de seguridad.
+- Esto verifica el entorno de ensayo, no un despliegue en Hostinger. Falta validar un staging protegido e independiente, navegación autenticada, restauración real y configuración operativa.
 
 ### Línea base Lighthouse de producción
 
