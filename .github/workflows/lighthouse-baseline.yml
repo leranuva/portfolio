@@ -1,0 +1,61 @@
+name: Lighthouse baseline (production, read-only)
+on:
+  push:
+    branches: [chore/portfolio-v2-operational-validation]
+    paths: ['.github/workflows/lighthouse-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [mobile, desktop]
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Measure public home page
+        shell: bash
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set -euo pipefail
+          mkdir reports
+          npm install --no-save --ignore-scripts lighthouse@12
+          ./node_modules/.bin/lighthouse --version
+          chrome="$(command -v google-chrome || command -v chromium)"
+          "$chrome" --version
+          export CHROME_PATH="$chrome"
+          preset=()
+          if [ "$DEVICE" = desktop ]; then preset=(--preset=desktop); fi
+          for i in 1 2 3; do
+            ./node_modules/.bin/lighthouse https://ramironuva.com/ "${preset[@]}" --chrome-flags="--headless --no-sandbox" --output=json --output=html --output-path="reports/${DEVICE}-${i}" --quiet
+          done
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const files = fs.readdirSync('reports').filter(x => x.endsWith('.json'));
+          const rows = files.map(f => {
+            const r = JSON.parse(fs.readFileSync('reports/'+f));
+            if(r.runtimeError || r.audits['http-status-code']?.score !== 1) throw Error(JSON.stringify(r.runtimeError || r.audits['http-status-code']));
+            const row = { lighthouse:r.lighthouseVersion, url:r.finalDisplayedUrl };
+            for(const [k,v] of Object.entries(r.categories)) row[k]=Math.round(v.score*100);
+            for(const k of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift']) row[k]=r.audits[k].numericValue;
+            return row;
+          });
+          if(rows.length !== 3) throw Error('Expected three reports');
+          console.log('BASELINE_RUNS '+JSON.stringify(rows));
+          const median = {};
+          for(const key of Object.keys(rows[0])) if(typeof rows[0][key]==='number') median[key]=rows.map(r=>r[key]).sort((a,b)=>a-b)[1];
+          console.log('BASELINE_MEDIAN '+JSON.stringify(median));
+          fs.writeFileSync('reports/summary.json',JSON.stringify({rows,median},null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-${{ matrix.device }}
+          path: reports/
+          retention-days: 30
