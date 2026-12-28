@@ -46,11 +46,15 @@ La resolución se realizó con los gestores de paquetes en una rama candidata ai
 
 La versión PHP de Hostinger debe comprobarse y, si fuera necesario, actualizarse antes de desplegar; no se cambió el servidor.
 
+## Validación de la rama de trabajo
+
+[CI 52220461329](https://github.com/leranuva/portfolio/actions/runs/52220461329), commit `466c7d337486e01e3d15d910fd99f8f76a5c49e3`: los tres jobs terminaron correctamente. PHP 8.3 y 8.4: build correcto, 25 pruebas aprobadas (99 aserciones) por versión, requisitos reales y assets publicados verificados. Pint aprobó los cuatro archivos PHP modificados en la rama; Composer no reportó avisos de seguridad y npm reportó cero vulnerabilidades con el umbral de todos los niveles.
+
 ## Criterios para cerrar la fase
 
-- [x] Build de producción correcto con Node 22.12+ en el candidato.
-- [ ] CI definitivo: pruebas de regresión y seguridad verdes en PHP 8.3 y 8.4.
-- [ ] CI definitivo: Pint y auditorías sin avisos (candidato: ambas auditorías verdes).
+- [x] Build de producción correcto con Node 22.12+ en el candidato y en CI.
+- [x] CI definitivo: pruebas de regresión y seguridad verdes en PHP 8.3 y 8.4.
+- [x] CI definitivo: Pint de archivos PHP modificados y auditorías sin avisos.
 - [ ] Validar requisitos reales de PHP, extensiones, almacenamiento, colas y caché en Hostinger.
 - [ ] Obtener una copia privada de base de datos y almacenamiento y comprobar restauración en un entorno aislado.
 - [ ] Confirmar que los workers antiguos no reactivan envíos externos y revisar las recomendaciones de [seguridad](PLAN_SEGURIDAD.md).
