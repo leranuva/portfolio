@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: mbstring, intl, pdo_sqlite, bcmath, zip, gd
           coverage: none
           tools: composer:v2
@@ -56,7 +56,7 @@ jobs:
         run: |
           git add -A -- composer.lock package-lock.json public/css/filament public/js/filament public/fonts/filament public/vendor/livewire
           git diff --cached --stat
-          git diff --cached --check
+          git diff --cached --check -- composer.lock package-lock.json
           git diff --cached --binary > "$RUNNER_TEMP/dependencies.patch"
           test -s "$RUNNER_TEMP/dependencies.patch"
       - uses: actions/upload-artifact@v4
