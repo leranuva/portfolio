@@ -58,10 +58,54 @@ La versión PHP de Hostinger debe comprobarse y, si fuera necesario, actualizars
 - [ ] Validar requisitos reales de PHP, extensiones, almacenamiento, colas y caché en Hostinger.
 - [ ] Obtener una copia privada de base de datos y almacenamiento y comprobar restauración en un entorno aislado.
 - [ ] Confirmar que los workers antiguos no reactivan envíos externos y revisar las recomendaciones de [seguridad](PLAN_SEGURIDAD.md).
-- [ ] Establecer baseline Lighthouse y revisar el sitio en staging antes del rediseño.
+- [x] Establecer baseline Lighthouse de laboratorio de la página principal de producción.
+- [ ] Revisar el sitio en staging protegido de Hostinger antes del rediseño.
 
 ## Límites y pasos posteriores
 
 No se han actualizado dependencias ni ejecutado migraciones en producción; los cambios de dependencias están versionados únicamente en la rama de trabajo. No activar Brevo ni correos externos hasta completar la verificación de direcciones, idempotencia y controles de abuso. El despliegue requiere revisión y autorización separadas.
 
 Fase 2: identidad visual, tokens de diseño, arquitectura de información y prototipos responsive. Mantener las URLs existentes hasta definir redirecciones y conservar los registros administrados por Filament.
+
+## Validación operativa (28 de diciembre de 2026)
+
+**Estado: fase 1 no cerrada; no desplegar la V2 ni iniciar fase 2.**
+
+### Hosting y respaldos
+
+- hPanel del dominio de producción: Business Web Hosting, PHP web 8.3 (compatible con el nuevo mínimo), SSL activo, SSH activo y despliegues registrados desde `main`. No se modificaron la versión PHP, los despliegues ni la configuración de producción.
+- La configuración PHP muestra las extensiones disponibles; no se pudo confirmar su estado efectivo ni la versión CLI: la conexión SSH desde el entorno de trabajo fue denegada. Pendientes: `php -v`, `php -m`, `composer check-platform-reqs --no-dev`, permisos de `storage` y `bootstrap/cache`, configuración efectiva de caché/cola y estado de workers, sin imprimir secretos.
+- Hostinger informa backups diarios (retención de 7 días y semanales de 7 semanas). Se generó y verificó la disponibilidad del respaldo manual a las 18:06 del 28/12/2026 (hora mostrada por hPanel). Archivos: aproximadamente 1.2 GB; el explorador del respaldo mostró el directorio del portfolio y `storage`. Base SQL: aproximadamente 838.7 KB en el panel.
+- La copia SQL se descargó al dispositivo privado, se calculó su SHA-256 y se descomprimió por completo sin error (858800 bytes). No se subió el backup ni su contenido al repositorio. La preparación de la descarga de archivos seguía en curso en hPanel al último control. Ninguna restauración se ejecutó en producción.
+- Falta descargar y verificar el archivo de storage y realizar un ensayo de restauración del backup real en MySQL y filesystem aislados, con datos protegidos y envíos externos desactivados. La comprobación de integridad de gzip no equivale a una importación exitosa.
+
+### Staging aislado
+
+En hPanel, el listado de dominios mostraba únicamente el dominio de producción y su alias www; no se identificó un staging asociado. Se ejecutó un ensayo efímero con datos sintéticos de la rama candidata en GitHub Actions (rama separada `chore/portfolio-v2-operational-validation`), sin secretos o datos reales de producción:
+
+- [Run 52405825882](https://github.com/leranuva/portfolio/actions/runs/52405825882): aprobado. PHP 8.3, MySQL 8.0, Composer, build Vite, migraciones y seeder de demostración, cachés de configuración/rutas/vistas y enlace de storage.
+- HTTP 200: `/`, `/robots.txt`, `/sitemap.xml`, `/recursos/auditoria`, `/admin/login`.
+- Exportación e importación SQL sintética en otra base, comparación de tablas y verificación de un archivo de storage restaurado: aprobadas. Correo en log, notificaciones y follow-ups desactivados. No se ejecutaron workers.
+- Esto verifica el entorno de ensayo, no un despliegue en Hostinger. Falta staging protegido e independiente, smoke de navegación autenticada y restauración real, revisión de workers y configuración de seguridad.
+
+### Línea base Lighthouse de producción
+
+[PageSpeed Insights móvil](https://pagespeed.web.dev/analysis/https-ramironuva-com/8rcczr0t7mp9oxujuqfpu8?form_factor=mobile) · [escritorio](https://pagespeed.web.dev/analysis/https-ramironuva-com/8rcczr0t7mp9oxujuqfpu8?form_factor=desktop). URL evaluada: `https://ramironuva.com/`; 28/12/2026, 18:12 GMT-5; Lighthouse 13.9.0, HeadlessChromium 159, carga inicial, un informe por dispositivo (móvil Moto G Power emulado/4G lenta; escritorio emulado).
+
+| Métrica | Móvil | Escritorio |
+| --- | ---: | ---: |
+| Rendimiento | 98 | 100 |
+| Accesibilidad | 100 | 100 |
+| Buenas prácticas | 96 | 96 |
+| SEO | 100 | 100 |
+| FCP | 1.7 s | 0.5 s |
+| LCP | 2.0 s | 0.5 s |
+| Speed Index | 1.7 s | 0.7 s |
+| TBT | 0 ms | 0 ms |
+| CLS | 0 | 0.001 |
+
+Sin datos de usuarios reales disponibles en PSI; no confundir los resultados de laboratorio con Core Web Vitals de campo ni con una auditoría manual de accesibilidad. Lighthouse detectó errores de consola y recomendaciones de confianza/seguridad (CSP, HSTS, COOP, Trusted Types); revisar caso por caso.
+
+Medición secundaria de hPanel Page Speed (18:07, misma fecha): móvil 31/100, FCP 2.0 s, LCP 2.3 s, SI 2.0 s, TBT 0 ms, CLS 0; escritorio 100/100, FCP 0.6 s, LCP 0.7 s, SI 0.8 s, TBT 0 ms, CLS 0.001. La gran discrepancia móvil requiere repetición bajo iguales condiciones y no debe promediarse con PSI. [Intento CLI Lighthouse de GitHub Actions](https://github.com/leranuva/portfolio/actions/runs/52405453501): móvil 403, escritorio NO_FCP; sin puntuaciones válidas, no se alteraron las defensas del servidor.
+
+**Control de salida**: repetir Lighthouse en staging y producción con metodología equivalente y varias corridas para comparar la V2; verificar restauración del backup real, runtime CLI efectivo, almacenamiento, colas/caché y aislamiento de staging. Mantener los criterios operativos abiertos hasta contar con evidencia.
