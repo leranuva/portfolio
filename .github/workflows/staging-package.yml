@@ -1,0 +1,68 @@
+name: Build staging package (no deployment)
+on:
+  push:
+    branches: [chore/portfolio-v2-operational-validation]
+    paths: ['.github/workflows/staging-package.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2832944a3e21515ce79ea949a00cbb77bcf3d926
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_mysql, bcmath, zip, gd
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: Prepare reproducible package
+        env:
+          APP_ENV: production
+          APP_DEBUG: 'false'
+          MAIL_MAILER: log
+          CONTACT_NOTIFY_ADMIN: 'false'
+          LEAD_FOLLOWUP_EMAILS: 'false'
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+          composer check-platform-reqs --no-dev
+          composer audit --locked
+          npm ci
+          npm audit --audit-level=info
+          npm run build
+          rm .env
+          mkdir -p /tmp/staging-package/portfolio-v2-app /tmp/staging-package/public-content /tmp/staging-output
+          cp -a app bootstrap config database resources routes storage vendor artisan composer.json composer.lock .env.example /tmp/staging-package/portfolio-v2-app/
+          cp -a public/. /tmp/staging-package/public-content/
+          # Keep the existing Hostinger authentication rules: do not overwrite public .htaccess.
+          cp public/.htaccess /tmp/staging-output/laravel-htaccess.txt
+          rm /tmp/staging-package/public-content/.htaccess
+          # Adjust the front controller for a sibling private application directory.
+          sed -i "s#\(\.\./\)storage/#\1portfolio-v2-app/storage/#g; s#\(\.\./\)vendor/#\1portfolio-v2-app/vendor/#g; s#\(\.\./\)bootstrap/#\1portfolio-v2-app/bootstrap/#g" /tmp/staging-package/public-content/index.php
+          php -l /tmp/staging-package/public-content/index.php
+          grep -F '../portfolio-v2-app/vendor/autoload.php' /tmp/staging-package/public-content/index.php
+          test ! -e /tmp/staging-package/portfolio-v2-app/.env
+          test -f /tmp/staging-package/public-content/build/manifest.json
+          cd /tmp/staging-package
+          zip -qr /tmp/staging-output/private-app.zip portfolio-v2-app
+          cd public-content
+          zip -qr /tmp/staging-output/public-content.zip .
+          cd /tmp/staging-output
+          sha256sum private-app.zip public-content.zip laravel-htaccess.txt > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-v2-staging-package
+          path: /tmp/staging-output/
+          retention-days: 7
