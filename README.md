@@ -1,183 +1,86 @@
 # Portfolio Ramiro
 
-Portfolio personal con **funnel de captación de leads**, desarrollado con **Laravel 12, Filament 5, Blade, Livewire, Tailwind CSS y Alpine.js**.  
-Diseñado para **mostrar tus habilidades** y capturar leads reales de forma profesional.
+Portfolio profesional de Ramiro Núñez Valverde, con proyectos, blog, panel de administración y captación de oportunidades.
+
+[Portfolio en producción](https://ramironuva.com) · [GitHub](https://github.com/leranuva)
 
 ![Portfolio Ramiro](docs/screenshots/home.png)
 
----
+## Stack
 
-## 🌐 Demo en producción
+- Laravel 12 y PHP 8.2+
+- Filament 5, Livewire 4, Blade, Alpine.js y Tailwind CSS 4
+- Vite 7
+- SQLite para desarrollo y pruebas; MySQL para producción
+- PHPUnit y Laravel Pint
 
-https://ramironuva.com
+## Instalación local
 
----
-
-## 🚀 Características principales
-
-- 🎯 **Landing orientada a conversión**: secciones Problema, Casos de éxito, Ofertas  
-- 📝 **Formulario de leads** con scoring automático (frío/medio/caliente)  
-- ⚙️ **Panel admin Filament**: leads, proyectos, skills, servicios, blog, configuración  
-- ✉️ **Email automation**: integración con Brevo + webhook genérico  
-- 📆 **Calendly embebido** para agendar consultas  
-- 🔍 **SEO avanzado**: meta dinámicos, Open Graph, Sitemap, Schema.org  
-- 🌗 **Modo oscuro/claro** con `prefers-color-scheme`  
-- 📊 **Reporting y métricas**: scoring de leads, cantidad de captaciones, conversiones  
-
----
-
-## 🖼️ Screenshots
-
-### Página principal
-![Home](docs/screenshots/home.png)
-
-### Sección Problema / Casos de éxito / Ofertas
-![Landing](docs/screenshots/landing.png)
-
-### Formulario de leads
-![Leads](docs/screenshots/leads.png)
-
-### Panel Admin (Filament)
-![Admin](docs/screenshots/admin.png)
-
----
-
-## 🏗 Arquitectura del sistema
-
-### Frontend
-- Blade + Tailwind CSS + Alpine.js
-- Livewire para componentes dinámicos
-- PWA / Modo oscuro/claro
-
-### Backend
-- Laravel 12
-- Filament 5 para panel admin
-- Jobs para automatización de leads
-- Webhooks para envío de leads a sistemas externos
-
-### Base de datos
-- SQLite (dev) / MySQL (prod)
-
-### Integraciones externas
-- Brevo (email automation)
-- Webhooks genéricos (Zapier / Make)
-- Calendly embebido
-
----
-
-## 📂 Estructura del proyecto
-app/
-├── Filament/ # Panel admin (Resources, Pages)
-├── Http/Controllers/
-├── Jobs/ # SyncLeadToEmailProvider
-├── Models/
-├── Services/ # PortfolioDataService, LeadScoringService, LeadAutomationService
-resources/views/
-├── portfolio/components/ # Hero, About, Skills, Services, Portfolio, Blog, Contact
-├── portfolio/components/ # Problem, Case-studies, Offers, Calendly
-└── components/ # Contact form (Volt/Livewire)
-
----
-
-## 📈 Funnel de captación de leads
-
-1. Usuario visita la landing → ve secciones Problema, Casos de éxito y Ofertas  
-2. Completa **formulario de leads** → lead se califica automáticamente (frío/medio/caliente)  
-3. Lead es enviado vía **webhook a Brevo / Zapier / Make**  
-4. Email automation y seguimiento personalizado  
-5. Posibilidad de agendar consulta directamente vía **Calendly**  
-6. Panel admin permite **gestionar, filtrar y analizar leads**
-
----
-
-## ⚙️ Requisitos
-
-- PHP ≥ 8.2  
-- Composer ≥ 2.x  
-- Node.js ≥ 18  
-- SQLite (desarrollo) / MySQL (producción)  
-
----
-
-## 💻 Instalación
+Requisitos: PHP 8.2+ con las extensiones requeridas por Composer, Composer 2, Node.js 22.12+ (rama 22 en `.nvmrc`) y una base SQLite o MySQL local.
 
 ```bash
-# Clonar repositorio
-git clone https://github.com/leranuva/portfolio_ramiro.git
-cd portfolio_ramiro
-
-# Instalar dependencias backend
+git clone https://github.com/leranuva/portfolio.git
+cd portfolio
 composer install
-
-# Copiar y generar variables de entorno
 cp .env.example .env
 php artisan key:generate
+```
 
-# Ejecutar migraciones
+Crea el archivo `database/database.sqlite` si usas SQLite, o configura una base MySQL local en `.env`. En Windows, puedes copiar la configuración usando `Copy-Item .env.example .env`.
+
+```bash
 php artisan migrate
-
-# Instalar dependencias frontend
-npm install
+npm ci
 npm run build
-
-# Crear enlace de storage
 php artisan storage:link
-
-# Iniciar servidor
 php artisan serve
+```
 
-# Para trabajar con cola de leads:
+Para desarrollo con recarga automática, ejecuta `npm run dev` en otra terminal.
 
-php artisan queue:work
+Los datos de demostración son **opcionales**:
 
-⚙️ Variables de entorno importantes
-Variable	Descripción
-LEAD_WEBHOOK_URL	Webhook para enviar leads (Zapier, Make, etc.)
-BREVO_API_KEY	API key de Brevo
-BREVO_LEADS_LIST_ID	Lista de Brevo donde se envían leads
-QUEUE_CONNECTION	sync (inmediato) o database (requiere worker)
+```bash
+php artisan db:seed
+```
 
-📄 Documentación
-Documento	Contenido
-docs/README.md
-	Índice de documentación
-docs/GUIA_IMPLEMENTACION_PORTFOLIO.md
-	Guía completa del proyecto
-docs/FUNNEL_CAPTACION_IMPLEMENTADO.md
-	Funnel de leads, scoring, automatización
-docs/GUIA_MARKETING_LEADS.md
-	Estrategia LinkedIn, emails, SEO
-🔗 Links de interés
+El seeder está restringido a `local` y `testing`: inserta registros faltantes sin sobrescribir los existentes ni truncar tablas. No lo uses para despliegues ni para restaurar contenido real. Los usuarios administrativos se crean explícitamente con `php artisan make:filament-user` y deben estar autorizados en `ADMIN_EMAILS`.
 
-Portfolio live: https://ramironuva.com
+## Pruebas y calidad
 
-GitHub: https://github.com/leranuva
+```bash
+npm run build
+php artisan test
+vendor/bin/pint --test
+composer audit --locked
+npm audit --audit-level=high
+```
 
-👨‍💻 Autor
+PHPUnit utiliza SQLite en memoria. El workflow CI compila el frontend, ejecuta pruebas con PHP 8.2 y 8.3, comprueba formato de cambios y audita los lockfiles. No despliega a producción.
 
-Ramiro Nunez – Full-Stack Developer
+## Captación e integraciones
 
-Especializado en:
+La aplicación registra leads, puntuación, eventos y origen UTM. El panel Filament permite gestionar el contenido y los contactos. Calendly admite eventos firmados; las integraciones de Brevo y los seguimientos externos requieren una dirección verificada y deben permanecer desactivados hasta completar y validar ese flujo.
 
-Web Applications
+| Variable | Propósito |
+| --- | --- |
+| `ADMIN_EMAILS` | Lista explícita de administradores autorizados |
+| `CONTACT_NOTIFY_ADMIN` | Notificación interna opcional |
+| `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Protección antispam opcional |
+| `CALENDLY_WEBHOOK_SIGNING_KEY` | Validación de webhooks |
+| `LEAD_WEBHOOK_URL` / `BREVO_API_KEY` | Integraciones externas |
+| `LEAD_FOLLOWUP_EMAILS` | Seguimiento externo (mantener desactivado hasta validar verificación) |
 
-Full-Stack Development
+Consulta `.env.example` y la documentación de seguridad. Nunca publiques credenciales ni archivos `.env`.
 
-AI & Automation
+## Documentación
 
-Growth & Marketing Integration
+- [Reglas del proyecto](docs/project_rules.md)
+- [Portfolio V2: fase 1 y criterios de salida](docs/PORTFOLIO_V2_PHASE_1.md)
+- [Plan de seguridad](docs/PLAN_SEGURIDAD.md)
+- [Despliegue en Hostinger](docs/DEPLOY_HOSTINGER.md)
+- [Índice de documentación](docs/README.md)
 
-📄 Licencia
+## Licencia
 
-MIT
-
-
----
-
-### ✅ Qué hace este README profesional:
-
-1. **Impacto visual inmediato:** hero/banner arriba y link al demo en producción.  
-2. **Screenshots:** muestran landing, leads y panel admin.  
-3. **Arquitectura clara:** frontend, backend, base de datos, integraciones externas.  
-4. **Funnel explicado paso a paso:** recruiters/clientes entienden cómo funciona el sistema.  
-5. **Documentación y enlaces:** fácil de navegar y profesional.  
+MIT.

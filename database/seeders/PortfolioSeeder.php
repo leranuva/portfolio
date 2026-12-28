@@ -9,27 +9,26 @@ use App\Models\Service;
 use App\Models\SiteSetting;
 use App\Models\Skill;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use LogicException;
 
 class PortfolioSeeder extends Seeder
 {
     public function run(): void
     {
-        Schema::disableForeignKeyConstraints();
-        Project::truncate();
-        ProjectCategory::truncate();
-        Counter::truncate();
-        Service::truncate();
-        Skill::truncate();
-        Schema::enableForeignKeyConstraints();
+        if (! app()->environment('local', 'testing')) {
+            throw new LogicException('Demo seeding is restricted to local and testing environments.');
+        }
 
-        $this->seedSiteSettings();
-        $this->seedSkills();
-        $this->seedServices();
-        $this->seedCounters();
-        $this->seedProjectCategories();
-        $this->seedProjects();
+        DB::transaction(function (): void {
+            $this->seedSiteSettings();
+            $this->seedSkills();
+            $this->seedServices();
+            $this->seedCounters();
+            $this->seedProjectCategories();
+            $this->seedProjects();
+        });
     }
 
     private function seedSiteSettings(): void
@@ -47,7 +46,10 @@ class PortfolioSeeder extends Seeder
         ];
 
         foreach ($settings as [$key, $value, $group]) {
-            SiteSetting::set($key, $value, $group);
+            SiteSetting::firstOrCreate(
+                ['key' => $key],
+                ['value' => $value, 'group' => $group],
+            );
         }
     }
 
@@ -111,11 +113,12 @@ class PortfolioSeeder extends Seeder
         ];
 
         foreach ($skills as [$name, $percentage, $icon, $category, $order]) {
-            Skill::create([
+            Skill::firstOrCreate([
                 'name' => $name,
+                'category' => $category,
+            ], [
                 'percentage' => $percentage,
                 'icon' => $icon,
-                'category' => $category,
                 'order' => $order,
             ]);
         }
@@ -130,8 +133,7 @@ class PortfolioSeeder extends Seeder
         ];
 
         foreach ($services as [$title, $description, $icon, $order]) {
-            Service::create([
-                'title' => $title,
+            Service::firstOrCreate(['title' => $title], [
                 'description' => $description,
                 'icon' => $icon,
                 'order' => $order,
@@ -148,8 +150,7 @@ class PortfolioSeeder extends Seeder
         ];
 
         foreach ($counters as [$label, $value, $icon, $suffix, $order]) {
-            Counter::create([
-                'label' => $label,
+            Counter::firstOrCreate(['label' => $label], [
                 'value' => $value,
                 'icon' => $icon,
                 'suffix' => $suffix,
@@ -167,9 +168,8 @@ class PortfolioSeeder extends Seeder
         ];
 
         foreach ($categories as [$name, $slug, $order]) {
-            ProjectCategory::create([
+            ProjectCategory::firstOrCreate(['slug' => $slug], [
                 'name' => $name,
-                'slug' => $slug,
                 'order' => $order,
             ]);
         }
@@ -216,9 +216,8 @@ class PortfolioSeeder extends Seeder
             $category = $project['category'];
             unset($project['category']);
 
-            Project::create([
+            Project::firstOrCreate(['slug' => Str::slug($project['title'])], [
                 'title' => $project['title'],
-                'slug' => Str::slug($project['title']),
                 'description' => $project['description'],
                 'image' => null,
                 'project_category_id' => $category?->id,

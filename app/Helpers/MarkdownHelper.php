@@ -18,7 +18,10 @@ class MarkdownHelper
         }
 
         $content = self::normalizePastedContent($content);
-        $html = Str::markdown($content);
+        $html = Str::markdown($content, [
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+        ]);
 
         return self::resolveStorageUrls($html);
     }
