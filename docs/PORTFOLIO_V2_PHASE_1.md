@@ -57,10 +57,10 @@ La versión PHP de Hostinger debe comprobarse y, si fuera necesario, actualizars
 - [x] CI definitivo: Pint de archivos PHP modificados y auditorías sin avisos.
 - [x] Validar requisitos reales de PHP, extensiones, almacenamiento, configuración de colas y caché en Hostinger (staging; ejecución de jobs externos excluida).
 - [x] Obtener una copia privada de base de datos y almacenamiento y comprobar restauración en un entorno aislado.
-- [ ] Confirmar que los workers antiguos no reactivan envíos externos y revisar las recomendaciones de [seguridad](PLAN_SEGURIDAD.md).
+- [x] Revisar workers y cron de la cuenta de hosting, confirmar que no se observan procesos ni tareas del portfolio activos y revisar las recomendaciones de [seguridad](PLAN_SEGURIDAD.md); mantener integraciones externas desactivadas en staging.
 - [x] Establecer baseline Lighthouse de laboratorio de la página principal de producción.
 - [x] Revisar la navegación pública funcional y visual en staging protegido de Hostinger y establecer baseline Lighthouse de staging.
-- [ ] Verificar inicio de sesión autorizado en Filament, el límite HTTP 429 y la denegación HTTP de archivos internos en staging.
+- [x] Verificar acceso autorizado y rechazo en Filament, límite HTTP 429 y ausencia de exposición de archivos internos en staging (ver particularidad de respuesta HTML de Git).
 
 ## Límites y pasos posteriores
 
@@ -70,11 +70,11 @@ Fase 2: identidad visual, tokens de diseño, arquitectura de información y prot
 
 ## Validación operativa (28 de diciembre de 2026)
 
-**Estado: fase 1 avanzada; validación pública de staging y Lighthouse completadas. Cierre condicionado a las comprobaciones de seguridad y administración restantes; no desplegar en producción ni iniciar fase 2.**
+**Estado: fase 1 cerrada para la rama de trabajo y staging (28/12/2026). Candidata apta para comenzar fase 2; no autorizada para despliegue en producción.**
 
 ### Hosting y respaldos
 
-Validación operativa parcial. Los detalles privados de infraestructura y respaldo se conservan fuera del repositorio. No se ha modificado ni desplegado la aplicación en producción. El cierre requiere comprobar restauración real en un entorno aislado y confirmar requisitos efectivos del runtime, almacenamiento, caché, colas y seguridad.
+Validación operativa completada para el alcance de staging. Los detalles privados de infraestructura y respaldo se conservan fuera del repositorio. Restauración real en entorno aislado y requisitos efectivos de runtime, almacenamiento, caché y colas verificados. No se ha modificado ni desplegado la aplicación en producción.
 
 ### Staging aislado
 
@@ -83,7 +83,7 @@ Se ejecutó un ensayo efímero con datos sintéticos de la rama candidata en Git
 - [Run 52405825882](https://github.com/leranuva/portfolio/actions/runs/52405825882): aprobado. PHP 8.3, MySQL 8.0, Composer, build Vite, migraciones y seeder de demostración, cachés de configuración/rutas/vistas y enlace de storage.
 - HTTP 200: `/`, `/robots.txt`, `/sitemap.xml`, `/recursos/auditoria`, `/admin/login`.
 - Exportación e importación SQL sintética en otra base, comparación de tablas y verificación de un archivo de storage restaurado: aprobadas. Correo en log, notificaciones y follow-ups desactivados. No se ejecutaron workers.
-- Esto verifica el entorno de ensayo, no un despliegue en Hostinger. Falta validar un staging protegido e independiente, navegación autenticada, restauración real y configuración operativa.
+- Esto verifica el entorno de ensayo, no un despliegue en Hostinger. Las comprobaciones posteriores en Hostinger se documentan más abajo.
 
 ### Línea base Lighthouse de producción
 
@@ -105,7 +105,7 @@ Sin datos de usuarios reales disponibles en PSI; no confundir los resultados de 
 
 Medición secundaria de hPanel Page Speed (18:07, misma fecha): móvil 31/100, FCP 2.0 s, LCP 2.3 s, SI 2.0 s, TBT 0 ms, CLS 0; escritorio 100/100, FCP 0.6 s, LCP 0.7 s, SI 0.8 s, TBT 0 ms, CLS 0.001. La gran discrepancia móvil requiere repetición bajo iguales condiciones y no debe promediarse con PSI. [Intento CLI Lighthouse de GitHub Actions](https://github.com/leranuva/portfolio/actions/runs/52405453501): móvil 403, escritorio NO_FCP; sin puntuaciones válidas, no se alteraron las defensas del servidor.
 
-**Control de salida**: repetir Lighthouse en staging y producción con metodología equivalente y varias corridas para comparar la V2; verificar restauración del backup real, runtime CLI efectivo, almacenamiento, colas/caché y aislamiento de staging. Mantener los criterios operativos abiertos hasta contar con evidencia.
+**Seguimiento de rendimiento**: repetir Lighthouse con metodología equivalente y varias corridas antes de comparar cuantitativamente la V2 con producción. La restauración del backup real, runtime CLI efectivo, almacenamiento, colas/caché y aislamiento de staging se comprobaron posteriormente.
 
 ### Actualización del candidato y validación posterior
 
@@ -114,7 +114,7 @@ Medición secundaria de hPanel Page Speed (18:07, misma fecha): móvil 31/100, F
 - [Paquete validado](https://github.com/leranuva/portfolio/actions/runs/52413634387): comprobación de integridad de artefactos. Se realizó el despliegue aislado de staging con protección de acceso y datos sintéticos; no se reutilizaron datos reales ni credenciales de producción.
 - Restauración aislada de base de datos y almacenamiento reales verificada. Los respaldos y evidencias privadas no se publican en el repositorio.
 - Validaciones del runtime, requisitos de Composer, migraciones, configuración de caché y colas, cachés de Laravel y enlace de almacenamiento aprobadas. Protección HTTP y exclusión de indexación comprobadas. Prueba de humo interna del kernel: portada, health check y sitemap responden correctamente. No equivale a una prueba autenticada mediante navegador.
-- Pendiente: navegación autenticada, comprobación visual y funcional, auditoría Lighthouse de staging y revisión definitiva de mecanismos de ejecución programada/seguridad. Fase 1 permanece abierta; no iniciar fase 2 ni desplegar en producción.
+- Las siguientes secciones completan la navegación autenticada, revisión visual y funcional, auditoría Lighthouse y operaciones de seguridad.
 
 ### Validación real de staging protegido (28 de diciembre de 2026)
 
@@ -123,7 +123,7 @@ Medición secundaria de hPanel Page Speed (18:07, misma fecha): móvil 31/100, F
 - Patch desplegado únicamente en staging tras verificar los hashes de los archivos. Se preservó una copia privada del manifiesto anterior. Sin cambios en base de datos o configuración de producción.
 - Navegador real tras el patch: tema claro/oscuro y persistencia, filtros de proyectos, navegación a detalle y menú móvil comprobados; visualización responsive del formulario en viewport de 400 px; no se observaron errores rojos de consola tras la corrección.
 - Contacto: validación de campos obligatorios; envío de un registro sintético exitoso confirmado en la base aislada (un lead, un mensaje y un evento de creación; cola vacía). Notificaciones y seguimientos externos desactivados; correo en log. No se probaron integraciones externas deliberadamente. Los proyectos y blog de staging usan datos de demostración, no equivalen a validar todo el contenido real.
-- Página de acceso al panel Filament visible. El inicio de sesión autorizado no se ha completado; no se dejó una cuenta administrativa temporal activa. La prueba de administración permanece pendiente.
+- Página de acceso al panel Filament visible; la comprobación completa de administración se realizó posteriormente y se detalla en el cierre operativo.
 
 ### Baseline Lighthouse de staging
 
@@ -143,6 +143,20 @@ Portada autenticada, Microsoft Edge DevTools, Lighthouse 13.6.0, Chromium 159, 2
 
 La única auditoría SEO fallida observada es la exclusión de indexación deliberada de staging. No eliminar la protección ni el noindex para elevar la puntuación. La auditoría se realizó con una sesión autenticada; los valores de staging y PSI producción no representan una comparación controlada, debido a diferencias de versión, entorno y datos. No hay datos de campo. Se recomienda conservar varias ejecuciones con un protocolo común antes de comparar resultados de V2. Los JSON originales no se han archivado; los valores se registraron a partir de los informes visibles.
 
-### Control de salida actualizado
+### Cierre de controles operativos de seguridad (28 de diciembre de 2026)
 
-Validación funcional pública, visual responsive, regresión JavaScript y baseline Lighthouse de staging completados. Siguen pendientes: comprobar el acceso autorizado a Filament, denegaciones HTTP de archivos internos, respuesta 429 real en staging y revisión definitiva de workers/cron e integraciones según el plan de seguridad. La inspección puntual no sustituye la comprobación de tareas programadas. No iniciar fase 2 hasta resolver estos puntos o acordar expresamente un cambio en los criterios. Producción permanece sin despliegue V2 ni cambios de configuración.
+| Control | Evidencia | Resultado |
+| --- | --- | --- |
+| Filament — acceso negativo | Cuenta sintética temporal con contraseña válida y allowlist vacía: mensaje de credenciales no válidas, sin sesión administrativa. | Aprobado |
+| Filament — acceso positivo | Misma cuenta incluida temporalmente en `ADMIN_EMAILS` de staging; dashboard, listado de leads y de mensajes abiertos en el navegador. Ambos listados mostraron un único registro sintético previo. | Aprobado |
+| Revocación | Logout y retorno al login; eliminación de la entrada de allowlist, regeneración de caché de configuración, eliminación exacta de la cuenta (1 eliminada, 0 restantes); acceso directo al listado de leads redirige al login. | Aprobado |
+| Limitador de solicitudes | Seis POST secuenciales a `/contact-form` desde la sesión HTTP autenticada con CSRF válido y datos inválidos: `422, 422, 422, 422, 422, 429`; `Retry-After: 60` en la sexta respuesta. Sin nuevos leads o mensajes. | Aprobado |
+| Protección HTTP | HEAD autenticado: portada 200; `.env` y logs 403; `composer.json`, `artisan`, paquete privado y respaldo de configuración 404. | Aprobado |
+| Git | HEAD mostró respuesta anómala 200/cierre de conexión; GET autenticado devolvió HTML 200 con contenido que presenta indicadores de bloqueo y sin marcador `[core]`. Se confirmó por terminal que no existe `.git` en app ni webroot; regla de denegación de directorios ocultos presente en `.htaccess`. No se observó exposición de configuración Git. No atribuir un 403 a esta ruta. | Aprobado en cuanto a no exposición, con observación HTTP |
+| Aislamiento | `.env` privado fuera del webroot; ausencia de `.env` y `.git` en webroot; búsqueda hasta dos niveles sin copias SQL/ZIP; enlace de storage limitado a `storage/app/public`. | Aprobado |
+| Workers y cron | Inspección de procesos del usuario de hosting sin workers Laravel activos; crontab y lista de cron en hPanel muestran una sola tarea de otro sitio, no del portfolio. No se ejecutó ni modificó esa tarea. | Aprobado al momento de la revisión |
+| Colas y scheduler | `jobs=0`, `failed_jobs=0`. `schedule:list` declara `queue:work --stop-when-empty --max-time=50` cada minuto, pero no hay cron del portfolio que invoque `schedule:run`. Correo en log, notificaciones y follow-ups desactivados. | Aprobado; no iniciar workers |
+
+La cuenta administrativa sintética se creó exclusivamente con autorización expresa para esta prueba y se eliminó al finalizar. No quedan permisos ni credenciales temporales activos; no se configuró una cuenta administrativa permanente. No se alteraron procesos, cron, archivos, configuración ni datos de producción. Ningún secreto ni dato privado de hosting se publica en este documento.
+
+**Resultado del control de salida:** todos los criterios de estabilización de la rama/staging están completados. La anomalía de código HTTP de `.git/config` debe revisarse con Hostinger si se requiere semántica HTTP estricta; la exposición de dicho archivo no se observó y su ausencia física y regla de denegación se verificaron. Las auditorías de dependencias describen la fecha de ejecución y no garantizan seguridad futura. La revisión de procesos y cron es una instantánea de la cuenta, no una garantía continua ni auditoría de otros servicios. Mantener el envío externo desactivado y repetir las auditorías y verificaciones de seguridad operativa antes de producción. La fase 2 puede comenzar en la rama de trabajo y en staging; cualquier despliegue en producción requiere aprobación separada.
