@@ -40,6 +40,7 @@ class ProjectDemoController extends Controller
     public function preview(Request $request, int $demo, string $slot): BinaryFileResponse
     {
         $user = $request->user();
+
         abort_unless($user instanceof User && $user->canAccessPanel(Filament::getPanel('admin')), 403);
 
         return $this->serveMedia(ProjectDemo::findOrFail($demo), $slot);
