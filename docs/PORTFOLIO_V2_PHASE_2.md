@@ -72,7 +72,7 @@ Mapa de rutas: mantener `/`, `/projects/{slug}`, `/blog/{slug}`, `/recursos/audi
 - [x] Definir dirección visual, paleta, tipografía, espaciado, componentes, IA y mapeo de rutas.
 - [x] Implementar tokens, primitives, primer corte de navegación/hero y orden de secciones en la rama.
 - [ ] Validar CI, desplegar únicamente en staging protegido y comprobar responsive (320, 400, 768, 1024, 1440px), teclado, foco, tema persistente, enlaces históricos, formulario y ausencia de errores JS.
-- [ ] Migrar tarjetas y contenido de proyectos/casos, solucionar navegación de tarjetas con clic no semántico y eliminar animaciones inline heredadas.
+- [x] Migrar tarjetas y contenido de proyectos/casos, solucionar navegación de tarjetas con clic no semántico y eliminar animaciones inline heredadas en estas dos secciones.
 - [ ] Migrar servicios/ofertas, about, skills, blog, contacto y detalle; extraer sus textos estáticos a traducciones o datos con una única fuente, sin inventar contenido.
 - [ ] Validar estados vacíos, media real, accesibilidad manual y Lighthouse con baseline comparable; conservar noindex y protección HTTP.
 
@@ -89,4 +89,12 @@ No sustituir la prueba de teclado por Lighthouse. Repetir auditorías PHP/JS, bu
 
 - Casos existentes migrados a catálogo de traducciones y tarjetas editoriales, con enlaces al detalle únicamente si el slug correspondiente pertenece a un proyecto publicado. Sin inventar métricas, imágenes o resultados.
 - Proyectos publicados de Filament: tarjeta con enlace HTML nativo, resumen textual derivado de la descripción, categoría e imagen real si existe. Sin imágenes ficticias ni iconos de carpeta. Filtro por categoría mediante módulo JS y estado aria-pressed, anuncio de resultados, sin ocultar contenido con JavaScript desactivado. Categorías sin proyectos publicados se omiten; se conserva acceso a proyectos sin categoría mediante All projects.
-- Componentes y CSS externo compartidos, sin estilos o expresiones JS inline en estas secciones. Pruebas de publicación, enlaces, estados vacíos y lógica del filtro. Validación CI y staging pendiente de registro; no se modifica la zona administrativa ni la vista individual en este corte.
+- Componentes y CSS externo compartidos, sin estilos o expresiones JS inline en estas secciones. Pruebas de publicación, enlaces, estados vacíos y lógica del filtro. No se modifica la zona administrativa ni la vista individual en este corte.
+
+### Evidencia del segundo corte (28/12/2026)
+
+- Código desplegado: `0baef6b40500f1f7b7fd8a00327ea78effc8df0d`. [CI](https://github.com/leranuva/portfolio/actions/runs/52426230583): tres jobs exitosos (PHP 8.3 y 8.4, build, pruebas, formato y auditorías de seguridad); 29 pruebas PHP y 136 aserciones registradas en PHP 8.3; prueba Node del filtro exitosa. Sin nuevas dependencias.
+- Artefacto de CI asociado a ese SHA (ID 18104861845), comprobación de integridad, baseline y hashes de los 13 archivos fuente del despliegue. Respaldo privado `stage-pre-work-0baef6b4` (modo 700). Confirmación de terminal: `PHASE2_WORK_DEPLOYED 0baef6b40500f1f7b7fd8a00327ea78effc8df0d`; cachés de configuración y Blade regeneradas. Sin migraciones, ni cambios de configuración, administración o producción.
+- Edge en staging protegido: ambos casos visibles; enlaces a BlueDraft y Flat Rate Imports y los cuatro detalles existentes abiertos correctamente; retorno al portfolio. Filtros: All projects 4, Web App 2, Enterprise System 1, E-commerce 1. Controles expuestos como botones de activación, contador de resultados, foco visible y navegación con Tab/Enter/Space verificados.
+- Prueba visual a 320 y 768 px exactos y escritorio: tarjetas adaptables, chips y filtros con salto de línea, sin desbordamiento horizontal visible; tema claro/oscuro verificado. No constituye auditoría integral de accesibilidad. No se detectaron errores JS visibles durante el recorrido.
+- Los cuatro proyectos de staging no tenían una imagen visible configurada: se validó la alternativa textual; el estado con capturas reales queda pendiente de datos del propietario. Los resúmenes automáticos pueden cortar palabras y la cuadrícula de tres columnas puede dejar una última tarjeta sola; revisar al incorporar contenido definitivo. No se ejecutó una nueva medición Lighthouse. Permanecen abiertos los controles transversales de 2.4 y la migración de páginas de detalle y demás secciones.
