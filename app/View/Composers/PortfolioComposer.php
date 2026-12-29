@@ -20,7 +20,7 @@ class PortfolioComposer
         $metaDescription = SiteSetting::get('meta_description') ?: $this->excerpt($subtitle ?: $aboutText ?: '', 160);
 
         $ogImage = null;
-        if ($heroImage && ! str_starts_with($heroImage, 'http')) {
+        if ($heroImage && str_starts_with($heroImage, 'http') === false) {
             $path = ltrim($heroImage, '/');
             $ogImage = file_exists(public_path($path)) ? asset($path) : url(Storage::url($heroImage));
         } elseif ($heroImage) {
@@ -48,6 +48,6 @@ class PortfolioComposer
         if (strlen($text) <= $length) {
             return trim($text) ?: config('app.name');
         }
-        return trim(mb_substr($text, 0, $length - 3)) . '...';
+        return trim(mb_substr($text, 0, $length - 3)).'...';
     }
 }
