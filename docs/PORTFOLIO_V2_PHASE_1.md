@@ -59,7 +59,8 @@ La versión PHP de Hostinger debe comprobarse y, si fuera necesario, actualizars
 - [x] Obtener una copia privada de base de datos y almacenamiento y comprobar restauración en un entorno aislado.
 - [ ] Confirmar que los workers antiguos no reactivan envíos externos y revisar las recomendaciones de [seguridad](PLAN_SEGURIDAD.md).
 - [x] Establecer baseline Lighthouse de laboratorio de la página principal de producción.
-- [ ] Revisar el sitio en staging protegido de Hostinger antes del rediseño.
+- [x] Revisar la navegación pública funcional y visual en staging protegido de Hostinger y establecer baseline Lighthouse de staging.
+- [ ] Verificar inicio de sesión autorizado en Filament, el límite HTTP 429 y la denegación HTTP de archivos internos en staging.
 
 ## Límites y pasos posteriores
 
@@ -69,7 +70,7 @@ Fase 2: identidad visual, tokens de diseño, arquitectura de información y prot
 
 ## Validación operativa (28 de diciembre de 2026)
 
-**Estado: fase 1 no cerrada; no desplegar la V2 ni iniciar fase 2.**
+**Estado: fase 1 avanzada; validación pública de staging y Lighthouse completadas. Cierre condicionado a las comprobaciones de seguridad y administración restantes; no desplegar en producción ni iniciar fase 2.**
 
 ### Hosting y respaldos
 
@@ -114,3 +115,34 @@ Medición secundaria de hPanel Page Speed (18:07, misma fecha): móvil 31/100, F
 - Restauración aislada de base de datos y almacenamiento reales verificada. Los respaldos y evidencias privadas no se publican en el repositorio.
 - Validaciones del runtime, requisitos de Composer, migraciones, configuración de caché y colas, cachés de Laravel y enlace de almacenamiento aprobadas. Protección HTTP y exclusión de indexación comprobadas. Prueba de humo interna del kernel: portada, health check y sitemap responden correctamente. No equivale a una prueba autenticada mediante navegador.
 - Pendiente: navegación autenticada, comprobación visual y funcional, auditoría Lighthouse de staging y revisión definitiva de mecanismos de ejecución programada/seguridad. Fase 1 permanece abierta; no iniciar fase 2 ni desplegar en producción.
+
+### Validación real de staging protegido (28 de diciembre de 2026)
+
+- Acceso HTTP autenticado y navegación pública comprobados mediante navegador de escritorio. Se detectó una excepción JavaScript (`Cannot redefine property: $persist`) que impedía el arranque de Alpine y afectaba al tema, filtros y menú móvil. Se eliminaron los registros duplicados de los plugins que ya integra Livewire 4, conservando el store de tema y `Livewire.start()` (commit `6d65aab7030cb9ccf2c37480048e80507ef77d7f`).
+- [CI de la corrección](https://github.com/leranuva/portfolio/actions/runs/52416954831): tres jobs aprobados (PHP 8.3 y 8.4, pruebas/build, Pint y auditorías). [Regresión Chromium y paquete](https://github.com/leranuva/portfolio/actions/runs/52417075684): aprobado; prueba cambios de filtro, persistencia del tema, apertura/cierre del menú móvil y ausencia de errores JavaScript de página.
+- Patch desplegado únicamente en staging tras verificar los hashes de los archivos. Se preservó una copia privada del manifiesto anterior. Sin cambios en base de datos o configuración de producción.
+- Navegador real tras el patch: tema claro/oscuro y persistencia, filtros de proyectos, navegación a detalle y menú móvil comprobados; visualización responsive del formulario en viewport de 400 px; no se observaron errores rojos de consola tras la corrección.
+- Contacto: validación de campos obligatorios; envío de un registro sintético exitoso confirmado en la base aislada (un lead, un mensaje y un evento de creación; cola vacía). Notificaciones y seguimientos externos desactivados; correo en log. No se probaron integraciones externas deliberadamente. Los proyectos y blog de staging usan datos de demostración, no equivalen a validar todo el contenido real.
+- Página de acceso al panel Filament visible. El inicio de sesión autorizado no se ha completado; no se dejó una cuenta administrativa temporal activa. La prueba de administración permanece pendiente.
+
+### Baseline Lighthouse de staging
+
+Portada autenticada, Microsoft Edge DevTools, Lighthouse 13.6.0, Chromium 159, 28/12/2026, aproximadamente 19:36–19:38 GMT-5, una navegación por dispositivo. Móvil Moto G Power emulado, 4G lenta. Resultados de laboratorio:
+
+| Métrica | Móvil | Escritorio |
+| --- | ---: | ---: |
+| Rendimiento | 97 | 100 |
+| Accesibilidad | 100 | 100 |
+| Buenas prácticas | 100 | 100 |
+| SEO | 63 | 63 |
+| FCP | 1.7 s | 0.5 s |
+| LCP | 2.3 s | 0.6 s |
+| Speed Index | 1.7 s | 0.5 s |
+| TBT | 25 ms | 0 ms |
+| CLS | 0 | 0.001 |
+
+La única auditoría SEO fallida observada es la exclusión de indexación deliberada de staging. No eliminar la protección ni el noindex para elevar la puntuación. La auditoría se realizó con una sesión autenticada; los valores de staging y PSI producción no representan una comparación controlada, debido a diferencias de versión, entorno y datos. No hay datos de campo. Se recomienda conservar varias ejecuciones con un protocolo común antes de comparar resultados de V2. Los JSON originales no se han archivado; los valores se registraron a partir de los informes visibles.
+
+### Control de salida actualizado
+
+Validación funcional pública, visual responsive, regresión JavaScript y baseline Lighthouse de staging completados. Siguen pendientes: comprobar el acceso autorizado a Filament, denegaciones HTTP de archivos internos, respuesta 429 real en staging y revisión definitiva de workers/cron e integraciones según el plan de seguridad. La inspección puntual no sustituye la comprobación de tareas programadas. No iniciar fase 2 hasta resolver estos puntos o acordar expresamente un cambio en los criterios. Producción permanece sin despliegue V2 ni cambios de configuración.
