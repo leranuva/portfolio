@@ -88,6 +88,7 @@ class ProjectDemoTest extends TestCase
         $this->get(ProjectDemoResource::getUrl('index', panel: 'admin'))->assertOk();
         $this->get(ProjectDemoResource::getUrl('create', panel: 'admin'))->assertOk();
     }
+
     public function test_filament_can_create_and_publish_a_demo(): void
     {
         $user = User::factory()->create();
