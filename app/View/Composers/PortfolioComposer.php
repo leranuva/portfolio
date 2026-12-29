@@ -28,6 +28,7 @@ class PortfolioComposer
         }
 
         $navLinks = [];
+
         foreach (config('portfolio.navigation', []) as $anchor => $label) {
             $navLinks[route('home').'#'.$anchor] = __('portfolio.navigation.'.$label);
         }
@@ -45,9 +46,11 @@ class PortfolioComposer
     {
         $text = strip_tags($text);
         $text = preg_replace('/\s+/', ' ', $text);
+
         if (strlen($text) <= $length) {
             return trim($text) ?: config('app.name');
         }
+
         return trim(mb_substr($text, 0, $length - 3)).'...';
     }
 }
