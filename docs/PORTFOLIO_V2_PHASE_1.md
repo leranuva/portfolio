@@ -55,8 +55,8 @@ La versión PHP de Hostinger debe comprobarse y, si fuera necesario, actualizars
 - [x] Build de producción correcto con Node 22.12+ en el candidato y en CI.
 - [x] CI definitivo: pruebas de regresión y seguridad verdes en PHP 8.3 y 8.4.
 - [x] CI definitivo: Pint de archivos PHP modificados y auditorías sin avisos.
-- [ ] Validar requisitos reales de PHP, extensiones, almacenamiento, colas y caché en Hostinger.
-- [ ] Obtener una copia privada de base de datos y almacenamiento y comprobar restauración en un entorno aislado.
+- [x] Validar requisitos reales de PHP, extensiones, almacenamiento, configuración de colas y caché en Hostinger (staging; ejecución de jobs externos excluida).
+- [x] Obtener una copia privada de base de datos y almacenamiento y comprobar restauración en un entorno aislado.
 - [ ] Confirmar que los workers antiguos no reactivan envíos externos y revisar las recomendaciones de [seguridad](PLAN_SEGURIDAD.md).
 - [x] Establecer baseline Lighthouse de laboratorio de la página principal de producción.
 - [ ] Revisar el sitio en staging protegido de Hostinger antes del rediseño.
@@ -105,3 +105,12 @@ Sin datos de usuarios reales disponibles en PSI; no confundir los resultados de 
 Medición secundaria de hPanel Page Speed (18:07, misma fecha): móvil 31/100, FCP 2.0 s, LCP 2.3 s, SI 2.0 s, TBT 0 ms, CLS 0; escritorio 100/100, FCP 0.6 s, LCP 0.7 s, SI 0.8 s, TBT 0 ms, CLS 0.001. La gran discrepancia móvil requiere repetición bajo iguales condiciones y no debe promediarse con PSI. [Intento CLI Lighthouse de GitHub Actions](https://github.com/leranuva/portfolio/actions/runs/52405453501): móvil 403, escritorio NO_FCP; sin puntuaciones válidas, no se alteraron las defensas del servidor.
 
 **Control de salida**: repetir Lighthouse en staging y producción con metodología equivalente y varias corridas para comparar la V2; verificar restauración del backup real, runtime CLI efectivo, almacenamiento, colas/caché y aislamiento de staging. Mantener los criterios operativos abiertos hasta contar con evidencia.
+
+### Actualización del candidato y validación posterior
+
+- [Resolución dirigida](https://github.com/leranuva/portfolio/actions/runs/52413101958): egulias/email-validator 4.0.4 → 4.0.7, league/commonmark 2.11.5 → 2.12.0, masterminds/html5 2.12.0 → 2.15.1, nette/php-generator 4.2.5 → 4.2.6, nette/utils 4.1.6 → 4.1.7 y symfony/polyfill-mbstring 1.43.3 → 1.44.1. Sin cambios de versión mayor, ni instalación o eliminación de paquetes; sin ocultar avisos.
+- [CI definitivo del candidato](https://github.com/leranuva/portfolio/actions/runs/52413554141), commit `f089d0d2528055bf7d838ddf47c2d03b571dde75`: los tres jobs de formato/auditorías y build/pruebas PHP 8.3/8.4 están aprobados. Composer y npm sin avisos reportados en la resolución.
+- [Paquete validado](https://github.com/leranuva/portfolio/actions/runs/52413634387): comprobación de integridad de artefactos. Se realizó el despliegue aislado de staging con protección de acceso y datos sintéticos; no se reutilizaron datos reales ni credenciales de producción.
+- Restauración aislada de base de datos y almacenamiento reales verificada. Los respaldos y evidencias privadas no se publican en el repositorio.
+- Validaciones del runtime, requisitos de Composer, migraciones, configuración de caché y colas, cachés de Laravel y enlace de almacenamiento aprobadas. Protección HTTP y exclusión de indexación comprobadas. Prueba de humo interna del kernel: portada, health check y sitemap responden correctamente. No equivale a una prueba autenticada mediante navegador.
+- Pendiente: navegación autenticada, comprobación visual y funcional, auditoría Lighthouse de staging y revisión definitiva de mecanismos de ejecución programada/seguridad. Fase 1 permanece abierta; no iniciar fase 2 ni desplegar en producción.
