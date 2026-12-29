@@ -59,6 +59,7 @@ class Project extends Model
         if (file_exists(public_path($path))) {
             return asset($path);
         }
+
         return asset('storage/'.$path);
     }
 }

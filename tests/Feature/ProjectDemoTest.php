@@ -2,13 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\ProjectDemos\Pages\CreateProjectDemo;
+use App\Filament\Resources\ProjectDemos\Pages\EditProjectDemo;
 use App\Filament\Resources\ProjectDemos\ProjectDemoResource;
 use App\Models\Project;
+use App\Models\ProjectDemo;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ProjectDemoTest extends TestCase
@@ -82,5 +87,30 @@ class ProjectDemoTest extends TestCase
         config(['auth.admin_emails' => [strtolower($user->email)]]);
         $this->get(ProjectDemoResource::getUrl('index', panel: 'admin'))->assertOk();
         $this->get(ProjectDemoResource::getUrl('create', panel: 'admin'))->assertOk();
+    }
+    public function test_filament_can_create_and_publish_a_demo(): void
+    {
+        $user = User::factory()->create();
+        config(['auth.admin_emails' => [strtolower($user->email)]]);
+        $this->actingAs($user);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $project = $this->project();
+
+        Livewire::test(CreateProjectDemo::class)
+            ->fillForm([
+                'project_id' => $project->id,
+                'title' => 'Admin-created demo',
+                'type' => 'interactive',
+                'url' => 'https://example.com',
+            ])->call('create')->assertHasNoFormErrors();
+
+        $demo = ProjectDemo::where('title', 'Admin-created demo')->firstOrFail();
+        $this->get(route('demos.show', $demo))->assertNotFound();
+
+        Livewire::test(EditProjectDemo::class, ['record' => $demo->getRouteKey()])
+            ->fillForm(['isolated_verified' => true, 'published_at' => now()->format('Y-m-d H:i:s')])
+            ->call('save')->assertHasNoFormErrors();
+
+        $this->get(route('demos.show', $demo))->assertOk();
     }
 }

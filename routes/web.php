@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDemoController;
 use App\Http\Controllers\SitemapController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -21,7 +22,7 @@ Route::view('/recursos/auditoria', 'pages.lead-magnet')->name('lead-magnet.audit
 
 Route::post('/webhooks/calendly', CalendlyWebhookController::class)
     ->middleware('throttle:calendly-webhooks')
-    ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class)
+    ->withoutMiddleware(ValidateCsrfToken::class)
     ->name('webhooks.calendly');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', fn () => response(
