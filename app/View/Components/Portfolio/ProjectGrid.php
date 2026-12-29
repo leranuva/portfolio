@@ -2,8 +2,8 @@
 
 namespace App\View\Components\Portfolio;
 
+use App\Services\PortfolioProjectPresentation;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 use Illuminate\View\Component;
 use Illuminate\View\View;
 
@@ -23,7 +23,7 @@ class ProjectGrid extends Component
 
         $this->cards = $projects->map(fn ($project) => [
             'title' => $project->title,
-            'description' => Str::limit(Str::squish(strip_tags($project->description ?? '')), 155),
+            'description' => PortfolioProjectPresentation::summary($project->description),
             'category' => $project->category?->name,
             'filter' => (string) $project->project_category_id,
             'image' => $project->image_url,

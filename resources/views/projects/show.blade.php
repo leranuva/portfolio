@@ -1,81 +1,62 @@
 @extends('layouts.portfolio')
 
-@section('metaTitle')
-{{ $project->title }} — {{ config('app.name') }}
-@endsection
+@section('metaTitle', e($project->title.' — '.config('app.name')))
+@section('metaDescription', e($detail['summary'] ?: $project->title))
 
-@section('metaDescription')
-{{ \Illuminate\Support\Str::limit(strip_tags($project->description ?? ''), 160) }}
-@endsection
-
-@if($project->image_url)
-@section('ogImage')
-    <meta property="og:image" content="{{ $project->image_url }}">
-@endsection
+@if($detail['image'])
+    @section('ogImage')
+        <meta property="og:image" content="{{ $detail['image'] }}">
+    @endsection
 @endif
 
 @section('content')
-    <article class="pt-16 md:pt-20 py-24 md:py-32 px-4">
-        <div class="max-w-4xl mx-auto">
-            <a href="{{ url('/#portfolio') }}" class="inline-flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-400 hover:underline mb-8">
-                ← Back to portfolio
+    <article class="portfolio-detail">
+        <div class="portfolio-container">
+            <a href="{{ route('home').'#portfolio' }}" class="portfolio-detail__back">
+                <span aria-hidden="true">←</span> {{ __('portfolio.projects.back') }}
             </a>
 
-            <header class="mb-12">
+            <header class="portfolio-detail__header">
                 @if($project->category)
-                    <p class="text-sm text-zinc-500 dark:text-zinc-500 mb-4">
-                        {{ $project->category->name }}
-                    </p>
+                    <p class="portfolio-work-label">{{ $project->category->name }}</p>
                 @endif
-                <h1 class="font-serif text-3xl md:text-4xl lg:text-5xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
-                    {{ $project->title }}
-                </h1>
+                <h1 class="portfolio-detail__title">{{ $project->title }}</h1>
             </header>
 
-            @if($project->video_url)
-                <div class="aspect-video rounded-2xl overflow-hidden mb-12 bg-zinc-200 dark:bg-zinc-800 shadow-lg"
-                     x-data="{
-                         embedUrl: (() => {
-                             const u = {{ Js::from($project->video_url) }};
-                             if (u.includes('vimeo.com')) {
-                                 const m = u.match(/vimeo\.com\/(\d+)/);
-                                 return m ? 'https://player.vimeo.com/video/' + m[1] : u;
-                             }
-                             return u.replace('youtube.com/watch?v=', 'youtube.com/embed/').replace('youtu.be/', 'youtube.com/embed/').split('&')[0];
-                         })()
-                     }">
-                    <iframe :src="embedUrl"
-                            class="w-full h-full"
-                            allowfullscreen
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
-                </div>
-            @elseif($project->image_url)
-                <div class="rounded-2xl overflow-hidden mb-12 shadow-lg">
-                    <img src="{{ $project->image_url }}"
-                         alt="{{ $project->title }}"
-                         class="w-full h-auto object-cover">
-                </div>
-            @endif
+            <x-portfolio.project-media :detail="$detail" :title="$project->title" />
 
-            @if($project->description)
-                <div class="prose prose-lg dark:prose-invert max-w-none prose-headings:font-serif prose-a:text-indigo-600 dark:prose-a:text-indigo-400">
-                    {!! nl2br(e($project->description)) !!}
-                </div>
-            @endif
-
-            <footer class="mt-16 pt-8 border-t border-zinc-200 dark:border-zinc-700 flex flex-wrap gap-4">
-                @if($project->url)
-                    <a href="{{ $project->url }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors">
-                        View live project
-                        <span>→</span>
-                    </a>
+            @if($detail['paragraphs'] || $detail['case'])
+            <div class="portfolio-detail__body">
+                @if($detail['paragraphs'])
+                    <section class="portfolio-detail__section" aria-labelledby="project-overview">
+                        <h2 id="project-overview" class="portfolio-detail__heading">{{ __('portfolio.projects.overview') }}</h2>
+                        <div class="portfolio-detail__prose">
+                            @foreach($detail['paragraphs'] as $paragraph)
+                                <p>{{ $paragraph }}</p>
+                            @endforeach
+                        </div>
+                    </section>
                 @endif
-                <a href="{{ url('/#contact') }}" class="inline-flex items-center gap-2 px-6 py-3 border border-zinc-300 dark:border-zinc-600 hover:border-indigo-500 dark:hover:border-indigo-500 text-zinc-700 dark:text-zinc-300 font-semibold rounded-xl transition-colors">
-                    Get in touch
-                </a>
+
+                @if($detail['case'])
+                    <section class="portfolio-detail__case portfolio-work-card" aria-labelledby="project-case">
+                        <h2 id="project-case" class="portfolio-detail__heading">{{ __('portfolio.projects.case') }}</h2>
+                        <x-portfolio.case-facts :case="$detail['case']" />
+                        <x-portfolio.technology-list :technologies="$detail['case']['technologies']" />
+                    </section>
+                @endif
+            </div>
+            @endif
+
+            <footer class="portfolio-detail__actions">
+                @if($detail['liveUrl'])
+                    <x-portfolio.button :href="$detail['liveUrl']" target="_blank" rel="noopener noreferrer">
+                        {{ __('portfolio.projects.live') }} <span aria-hidden="true">↗</span>
+                    </x-portfolio.button>
+                @endif
+                <x-portfolio.button :href="route('home').'#contact'" :variant="$detail['liveUrl'] ? 'secondary' : 'primary'">
+                    {{ __('portfolio.projects.contact') }}
+                </x-portfolio.button>
             </footer>
         </div>
     </article>

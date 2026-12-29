@@ -14,10 +14,11 @@
     <meta property="og:title" content="@yield('metaTitle', $metaTitle ?? config('app.name'))">
     <meta property="og:description" content="@yield('metaDescription', $metaDescription ?? config('app.name'))">
     <meta property="og:locale" content="{{ str_replace('_', '-', app()->getLocale()) }}">
-    @if($ogImage ?? null)
+    @hasSection('ogImage')
+        @yield('ogImage')
+    @elseif($ogImage ?? null)
         <meta property="og:image" content="{{ $ogImage }}">
     @endif
-    @yield('ogImage')
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 

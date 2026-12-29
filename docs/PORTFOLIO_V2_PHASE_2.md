@@ -73,7 +73,8 @@ Mapa de rutas: mantener `/`, `/projects/{slug}`, `/blog/{slug}`, `/recursos/audi
 - [x] Implementar tokens, primitives, primer corte de navegación/hero y orden de secciones en la rama.
 - [ ] Validar CI, desplegar únicamente en staging protegido y comprobar responsive (320, 400, 768, 1024, 1440px), teclado, foco, tema persistente, enlaces históricos, formulario y ausencia de errores JS.
 - [x] Migrar tarjetas y contenido de proyectos/casos, solucionar navegación de tarjetas con clic no semántico y eliminar animaciones inline heredadas en estas dos secciones.
-- [ ] Migrar servicios/ofertas, about, skills, blog, contacto y detalle; extraer sus textos estáticos a traducciones o datos con una única fuente, sin inventar contenido.
+- [x] Migrar páginas individuales de proyectos y mejorar resúmenes de tarjetas.
+- [ ] Migrar servicios/ofertas, about, skills, blog y contacto; extraer sus textos estáticos a traducciones o datos con una única fuente, sin inventar contenido.
 - [ ] Validar estados vacíos, media real, accesibilidad manual y Lighthouse con baseline comparable; conservar noindex y protección HTTP.
 
 No sustituir la prueba de teclado por Lighthouse. Repetir auditorías PHP/JS, build, tests, e2e y verificación de seguridad antes del cierre. La nueva identidad debe validarse con el propietario antes del rediseño completo. Criterio de éxito: visitante entiende qué hace Ramiro, puede ver evidencia y contactar en pocos pasos; no objetivos métricos inventados.
@@ -98,3 +99,10 @@ No sustituir la prueba de teclado por Lighthouse. Repetir auditorías PHP/JS, bu
 - Edge en staging protegido: ambos casos visibles; enlaces a BlueDraft y Flat Rate Imports y los cuatro detalles existentes abiertos correctamente; retorno al portfolio. Filtros: All projects 4, Web App 2, Enterprise System 1, E-commerce 1. Controles expuestos como botones de activación, contador de resultados, foco visible y navegación con Tab/Enter/Space verificados.
 - Prueba visual a 320 y 768 px exactos y escritorio: tarjetas adaptables, chips y filtros con salto de línea, sin desbordamiento horizontal visible; tema claro/oscuro verificado. No constituye auditoría integral de accesibilidad. No se detectaron errores JS visibles durante el recorrido.
 - Los cuatro proyectos de staging no tenían una imagen visible configurada: se validó la alternativa textual; el estado con capturas reales queda pendiente de datos del propietario. Los resúmenes automáticos pueden cortar palabras y la cuadrícula de tres columnas puede dejar una última tarjeta sola; revisar al incorporar contenido definitivo. No se ejecutó una nueva medición Lighthouse. Permanecen abiertos los controles transversales de 2.4 y la migración de páginas de detalle y demás secciones.
+
+## 2.7 Tercer corte: páginas de detalle y resúmenes
+
+- Composición editorial V2 con título, categoría, descripción completa en párrafos, medios reales (si existen), enlaces de regreso y contacto. Para los dos casos documentados, reutilizar los mismos hechos y tecnologías de la home; no inferir arquitectura o resultados para los demás.
+- Resúmenes automáticos de hasta 180 caracteres, preferencia por frases completas y recorte por palabras; metadescripción de hasta 160 caracteres. Cuadrícula equilibrada de dos columnas en tablet/escritorio y una en móvil.
+- Normalización de videos en el servidor: solo IDs válidos de YouTube/Vimeo, sin JavaScript inline; fallback a imagen. Enlaces externos HTTP(S) válidos con noopener/noreferrer. No hay cambios en BD, slugs, Filament ni dependencias.
+- Pruebas de regresión de publicación, contenido escapado, resúmenes, medios, navegación y enlaces. Evidencia de CI y staging pendiente de registrar.

@@ -143,7 +143,7 @@
 
 .portfolio-project-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--portfolio-space-6);
     list-style: none;
     padding: 0;
@@ -229,6 +229,10 @@
 }
 
 @media (min-width: 48rem) {
+    .portfolio-project-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .portfolio-case {
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     }

@@ -49,5 +49,11 @@ return [
         'no_results' => 'No projects in this category.',
         'result_count' => ':count projects shown',
         'single_result' => '1 project shown',
+        'back' => 'Back to portfolio',
+        'overview' => 'Project overview',
+        'case' => 'Case study',
+        'video_title' => 'Project video — :title',
+        'live' => 'View live project',
+        'contact' => 'Discuss a project',
     ],
 ];
