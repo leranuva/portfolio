@@ -74,7 +74,8 @@ Mapa de rutas: mantener `/`, `/projects/{slug}`, `/blog/{slug}`, `/recursos/audi
 - [ ] Validar CI, desplegar únicamente en staging protegido y comprobar responsive (320, 400, 768, 1024, 1440px), teclado, foco, tema persistente, enlaces históricos, formulario y ausencia de errores JS.
 - [x] Migrar tarjetas y contenido de proyectos/casos, solucionar navegación de tarjetas con clic no semántico y eliminar animaciones inline heredadas en estas dos secciones.
 - [x] Migrar páginas individuales de proyectos y mejorar resúmenes de tarjetas.
-- [ ] Migrar servicios/ofertas, about, skills, blog y contacto; extraer sus textos estáticos a traducciones o datos con una única fuente, sin inventar contenido.
+- [x] Migrar servicios/ofertas y propuesta de valor; conservar capacidades gestionadas por Filament.
+- [ ] Migrar about, skills, blog y contacto; extraer sus textos estáticos a traducciones o datos con una única fuente, sin inventar contenido.
 - [ ] Validar estados vacíos, media real, accesibilidad manual y Lighthouse con baseline comparable; conservar noindex y protección HTTP.
 
 No sustituir la prueba de teclado por Lighthouse. Repetir auditorías PHP/JS, build, tests, e2e y verificación de seguridad antes del cierre. La nueva identidad debe validarse con el propietario antes del rediseño completo. Criterio de éxito: visitante entiende qué hace Ramiro, puede ver evidencia y contactar en pocos pasos; no objetivos métricos inventados.
@@ -114,3 +115,10 @@ No sustituir la prueba de teclado por Lighthouse. Repetir auditorías PHP/JS, bu
 - Edge: las cuatro rutas publicadas (`blue-draft-project`, `task-management-system`, `e-commerce-platform`, `flat-rate-imports-quoting-system`) renderizadas en escritorio. Se comprobó retorno al portfolio, cuadrícula 2×2, filtro Web App (dos resultados), apertura de detalle desde tarjeta y CTA hacia el formulario de contacto sin enviarlo. Consola sin errores visibles durante el recorrido. Los enlaces externos se validaron en pruebas automatizadas, sin visitar sus destinos reales.
 - Flat Rate Imports: revisión a 320 y 768 px exactos y escritorio; título largo, párrafos, chips y CTAs adaptables, sin desbordamiento horizontal visible. Tema claro/oscuro, menú móvil, Escape devuelve foco al botón y Tab muestra foco en el enlace de regreso. No equivale a una certificación de accesibilidad.
 - Resúmenes: tres tarjetas terminan con frases completas; BlueDraft utiliza recorte por palabra y termina en una frase incompleta («and an…»). Se recomienda un resumen editorial específico cuando se disponga de contenido curado. No había medios reales visibles en los cuatro proyectos: estados de media/fallback cubiertos por pruebas sintéticas, pendientes de revisión visual con capturas o videos reales del propietario. No se realizó una nueva auditoría Lighthouse; permanece pendiente la validación transversal de la fase 2.
+
+## 2.8 Cuarto corte: servicios y propuesta de valor
+
+- Propuesta de valor orientada a operaciones: automatizar tareas repetitivas, centralizar datos e integrar herramientas. Se mantiene el idioma inglés del sitio. Las tres modalidades existentes se presentan con entregables claros y sin ranking comercial no comprobado, precios o cifras inventadas.
+- Los anchors históricos #offers, #problem (ahora dentro del bloque de valor) y #services permanecen disponibles. La navegación Services llega al inicio de la propuesta. CTA al contacto y a casos de estudio.
+- Capacidades técnicas: lista editorial con todos los registros existentes, ordenados por la consulta original y escapados; sin iconos decorativos dinámicos. Estado vacío explícito. Sin modificación de la BD, Filament, dependencias o rutas.
+- Componentes reutilizados y CSS externo con tokens V2, sin estilos, scripts o animaciones inline en los tres bloques. Pruebas de regresión de anclas, contenido, orden, escape y estado vacío. Evidencia de CI y staging pendiente.

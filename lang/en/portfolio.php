@@ -40,6 +40,38 @@ return [
             ],
         ],
     ],
+    'services' => [
+        'value_title' => 'Software built around the way your business works.',
+        'value_lead' => 'Replace repetitive work, disconnected spreadsheets and legacy tools with web systems that fit your day-to-day operations.',
+        'value_outcomes' => [
+            'Automate repetitive workflows',
+            'Keep business data in one place',
+            'Connect the tools you already use',
+        ],
+        'offers_title' => 'Choose the support your project needs',
+        'offers' => [
+            [
+                'title' => 'Process automation',
+                'description' => 'Reduce manual work by connecting tools and turning repetitive tasks into reliable workflows.',
+                'deliverables' => ['Process audit', 'Custom workflow development', 'API and tool integration', 'Delivery and support'],
+            ],
+            [
+                'title' => 'Custom web systems',
+                'description' => 'Bring operations into a web application designed around your business processes.',
+                'deliverables' => ['Administration dashboard', 'Users and permissions', 'Internal automation', 'Deployment and maintenance'],
+            ],
+            [
+                'title' => 'Ongoing development',
+                'description' => 'Keep an existing application moving forward with flexible development and technical support.',
+                'deliverables' => ['Ongoing development', 'Optimization and support', 'Monthly retainer'],
+            ],
+        ],
+        'contact' => 'Discuss your project',
+        'work' => 'See how I work',
+        'capabilities_title' => 'Technical capabilities',
+        'capabilities_lead' => 'Explore the technical services available for your project.',
+        'capabilities_empty' => 'Discuss your technical requirements directly.',
+    ],
     'projects' => [
         'title' => 'Featured projects',
         'all' => 'All projects',

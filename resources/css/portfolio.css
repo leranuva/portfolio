@@ -2,6 +2,7 @@
 @import './portfolio/foundation.css';
 @import './portfolio/work.css';
 @import './portfolio/detail.css';
+@import './portfolio/services.css';
 
 @layer base {
     html {
