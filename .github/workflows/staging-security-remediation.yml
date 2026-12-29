@@ -1,0 +1,63 @@
+name: Resolve newly disclosed Composer advisories
+on:
+  push:
+    branches: [chore/portfolio-v2-operational-validation]
+    paths: ['.github/workflows/staging-security-remediation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      CONTACT_NOTIFY_ADMIN: 'false'
+      LEAD_FOLLOWUP_EMAILS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2832944a3e21515ce79ea949a00cbb77bcf3d926
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite, pdo_mysql, bcmath, zip, gd
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: Resolve targeted advisories and validate
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          composer update egulias/email-validator league/commonmark masterminds/html5 nette/php-generator nette/utils --with-all-dependencies --prefer-dist --no-interaction --no-progress
+          composer validate --strict
+          composer check-platform-reqs
+          composer audit --locked
+          npm ci
+          npm audit --audit-level=info
+          npm run build
+          php artisan key:generate --force
+          php artisan test
+          git diff --exit-code -- public/css/filament public/js/filament public/fonts/filament public/vendor/livewire
+          git status --porcelain --untracked-files=all -- public/css/filament public/js/filament public/fonts/filament public/vendor/livewire
+          test -z "$(git status --porcelain --untracked-files=all -- public/css/filament public/js/filament public/fonts/filament public/vendor/livewire)"
+          git diff --stat
+          sha256sum composer.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-candidate-lock
+          path: composer.lock
+          retention-days: 7
+      - name: Emit encoded public lockfile for controlled transfer
+        run: |
+          gzip -c composer.lock | base64 -w 4000 | sed 's/^/LOCK_CHUNK /'
