@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ProjectDemo;
+use App\Models\User;
 use App\Services\ProjectDemoPresentation;
+use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -32,7 +34,20 @@ class ProjectDemoController extends Controller
     public function media(int $demo, string $slot): BinaryFileResponse
     {
         $demo = ProjectDemo::published()->findOrFail($demo);
-        $path = $slot === 'cover' ? $demo->cover : ($demo->screenshots[$slot] ?? null);
+        return $this->serveMedia($demo, $slot);
+    }
+
+    public function preview(Request $request, int $demo, string $slot): BinaryFileResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User && $user->canAccessPanel(Filament::getPanel('admin')), 403);
+
+        return $this->serveMedia(ProjectDemo::findOrFail($demo), $slot);
+    }
+
+    private function serveMedia(ProjectDemo $demo, string $slot): BinaryFileResponse
+    {
+        $path = ProjectDemoPresentation::mediaPath($demo, $slot);
         $mime = ProjectDemoPresentation::imageMime($path);
         abort_unless($mime, 404);
 

@@ -22,7 +22,7 @@
             @else
                 <div class="portfolio-demo-grid">
                     @foreach($demos as $demo)
-                        <x-portfolio.demo-card :demo="$demo" />
+                        <x-portfolio.demo-card :demo="$demo" :standalone="true" :priority="$loop->first" />
                     @endforeach
                 </div>
                 @if($demos->hasPages())

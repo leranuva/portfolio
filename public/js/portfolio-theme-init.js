@@ -3,6 +3,14 @@
     const storageKey = 'portfolio-dark';
     const root = document.documentElement;
 
+    // Reserve the enhanced navigation's initial geometry before the first paint.
+    root.classList.add('portfolio-js');
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!document.querySelector('.portfolio-nav[data-enhanced="true"]')) {
+            root.classList.remove('portfolio-js');
+        }
+    }, { once: true });
+
     function preferredTheme() {
         try {
             const stored = localStorage.getItem(storageKey);

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ProjectDemos\Schemas;
 
 use App\Models\ProjectDemo;
+use App\Services\ProjectDemoPresentation;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -42,6 +43,7 @@ class ProjectDemoForm
             ->visibility('private')
             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
             ->maxSize(4096)
-            ->preventFilePathTampering();
+            ->preventFilePathTampering()
+            ->getUploadedFileUsing(fn (string $file, ?ProjectDemo $record): ?array => ProjectDemoPresentation::previewFile($record, $file));
     }
 }

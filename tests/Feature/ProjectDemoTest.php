@@ -8,6 +8,7 @@ use App\Filament\Resources\ProjectDemos\ProjectDemoResource;
 use App\Models\Project;
 use App\Models\ProjectDemo;
 use App\Models\User;
+use App\Services\ProjectDemoPresentation;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -63,6 +64,59 @@ class ProjectDemoTest extends TestCase
         $this->get(route('demos.show', $demo))->assertNotFound();
         $this->get(route('demos.media', [$demo, 'cover']))->assertNotFound();
         $this->get(route('demos.index'))->assertDontSee('Gallery');
+    }
+
+    public function test_private_preview_requires_admin_and_a_media_slot_on_the_record(): void
+    {
+        Storage::fake('local');
+        $cover = UploadedFile::fake()->image('cover.png', 640, 360)->store('project-demos', 'local');
+        $shot = UploadedFile::fake()->image('screen.png', 300, 600)->store('project-demos', 'local');
+        $other = UploadedFile::fake()->image('other.png')->store('project-demos', 'local');
+        $demo = $this->project()->demos()->create([
+            'title' => 'Draft preview', 'type' => 'gallery', 'cover' => $cover, 'screenshots' => [$shot],
+        ]);
+        $coverUrl = route('admin.demo-preview', [$demo, 'cover']);
+        $screenUrl = route('admin.demo-preview', [$demo, '0']);
+
+        $this->get($coverUrl)->assertForbidden();
+        $user = User::factory()->create();
+        $this->actingAs($user)->get($coverUrl)->assertForbidden();
+        config(['auth.admin_emails' => [strtolower($user->email)]]);
+
+        $this->get($coverUrl)->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get($screenUrl)->assertOk();
+        $this->get(route('admin.demo-preview', [$demo, '1']))->assertNotFound();
+        $this->get(route('demos.media', [$demo, 'cover']))->assertNotFound();
+
+        $metadata = ProjectDemoPresentation::previewFile($demo, $shot);
+        $this->assertSame(route('admin.demo-preview', [$demo, '0'], false), $metadata['url']);
+        $this->assertSame('image/png', $metadata['type']);
+        $this->assertSame(Storage::disk('local')->size($shot), $metadata['size']);
+        $this->assertNull(ProjectDemoPresentation::previewFile($demo, $other));
+        $this->assertNull(ProjectDemoPresentation::previewFile(null, $cover));
+    }
+
+    public function test_demo_images_reserve_space_and_catalogue_uses_h2(): void
+    {
+        Storage::fake('local');
+        $cover = UploadedFile::fake()->image('cover.png', 640, 360)->store('project-demos', 'local');
+        $shot = UploadedFile::fake()->image('screen.png', 300, 600)->store('project-demos', 'local');
+        $project = $this->project();
+        $demo = $project->demos()->create([
+            'title' => 'Real image shape', 'type' => 'external', 'url' => 'https://example.com',
+            'cover' => $cover, 'screenshots' => [$shot], 'published_at' => now(), 'featured' => true,
+        ]);
+
+        $this->get(route('demos.index'))->assertOk()
+            ->assertSee('<h2 class="portfolio-work-card__title">Real image shape</h2>', false)
+            ->assertSee('width="640" height="360"', false)
+            ->assertSee('fetchpriority="high"', false);
+        $this->get(route('projects.show', $project->slug))->assertOk()
+            ->assertSee('<h3 class="portfolio-work-card__title">Real image shape</h3>', false);
+        $this->get(route('demos.show', $demo))->assertOk()
+            ->assertSeeInOrder(['Open application', route('demos.media', [$demo, 'cover'])])
+            ->assertSee('width="640" height="360"', false)
+            ->assertSee('width="300" height="600"', false);
     }
 
     public function test_interactive_publication_requires_https_and_attestation(): void

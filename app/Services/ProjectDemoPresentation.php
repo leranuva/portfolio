@@ -36,6 +36,42 @@ class ProjectDemoPresentation
         return in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true) ? $mime : null;
     }
 
+    public static function imageDimensions(?string $path): ?array
+    {
+        if (! self::imageMime($path)) {
+            return null;
+        }
+
+        $size = @getimagesize(Storage::disk('local')->path($path));
+
+        return $size ? ['width' => $size[0], 'height' => $size[1]] : null;
+    }
+
+    public static function mediaPath(ProjectDemo $demo, string $slot): ?string
+    {
+        return $slot === 'cover' ? $demo->cover : ($demo->screenshots[$slot] ?? null);
+    }
+
+    public static function previewFile(?ProjectDemo $record, string $file): ?array
+    {
+        if (! $record || ! ($mime = self::imageMime($file))) {
+            return null;
+        }
+
+        $slot = $record->cover === $file ? 'cover' : array_search($file, $record->screenshots ?? [], true);
+
+        if ($slot === false) {
+            return null;
+        }
+
+        return [
+            'name' => basename($file),
+            'size' => Storage::disk('local')->size($file),
+            'type' => $mime,
+            'url' => route('admin.demo-preview', [$record, $slot], false),
+        ];
+    }
+
     public static function validatePublication(ProjectDemo $demo): void
     {
         $errors = [];
@@ -68,14 +104,15 @@ class ProjectDemoPresentation
     {
         $screenshots = [];
         foreach ($demo->screenshots ?? [] as $index => $path) {
-            if (self::imageMime($path)) {
-                $screenshots[] = route('demos.media', [$demo, $index]);
+            if ($dimensions = self::imageDimensions($path)) {
+                $screenshots[] = ['url' => route('demos.media', [$demo, $index]), ...$dimensions];
             }
         }
 
         return [
             'video' => (new PortfolioProjectPresentation)->videoEmbed($demo->video_url),
             'image' => self::imageMime($demo->cover) ? route('demos.media', [$demo, 'cover']) : null,
+            'image_dimensions' => self::imageDimensions($demo->cover),
             'screenshots' => $screenshots,
             'launch' => in_array($demo->type, ['interactive', 'external'], true)
                 && ($demo->type !== 'interactive' || $demo->isolated_verified) ? self::launchUrl($demo->url) : null,

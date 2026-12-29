@@ -18,6 +18,7 @@ Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projec
 Route::get('/demos', [ProjectDemoController::class, 'index'])->name('demos.index');
 Route::get('/demos/{demo}', [ProjectDemoController::class, 'show'])->whereNumber('demo')->name('demos.show');
 Route::get('/demos/{demo}/media/{slot}', [ProjectDemoController::class, 'media'])->whereNumber('demo')->where('slot', 'cover|[0-9]+')->name('demos.media');
+Route::get('/admin/project-demos/{demo}/preview/{slot}', [ProjectDemoController::class, 'preview'])->whereNumber('demo')->where('slot', 'cover|[0-9]+')->name('admin.demo-preview');
 Route::view('/recursos/auditoria', 'pages.lead-magnet')->name('lead-magnet.auditoria');
 
 Route::post('/webhooks/calendly', CalendlyWebhookController::class)

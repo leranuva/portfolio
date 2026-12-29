@@ -176,11 +176,14 @@ html {
     display: none;
 }
 
+.portfolio-js .portfolio-nav__toggle,
+.portfolio-js .portfolio-nav__theme,
 .portfolio-nav[data-enhanced="true"] .portfolio-nav__toggle,
 .portfolio-nav[data-enhanced="true"] .portfolio-nav__theme {
     display: inline-flex;
 }
 
+.portfolio-js .portfolio-nav:not([data-enhanced]) .portfolio-nav__panel,
 .portfolio-nav[data-enhanced="true"][data-open="false"] .portfolio-nav__panel,
 .portfolio-nav[data-open="true"] .portfolio-nav__icon-menu {
     display: none;
@@ -286,6 +289,7 @@ html {
 @media (min-width: 64rem) {
     .portfolio-nav__inner { flex-wrap: nowrap; }
     .portfolio-nav__panel,
+    .portfolio-js .portfolio-nav:not([data-enhanced]) .portfolio-nav__panel,
     .portfolio-nav[data-enhanced="true"][data-open="false"] .portfolio-nav__panel {
         display: flex;
         flex: 0 0 auto;
@@ -293,6 +297,7 @@ html {
         align-items: center;
     }
     .portfolio-nav__list { flex-direction: row; align-items: center; }
+    .portfolio-js .portfolio-nav__toggle,
     .portfolio-nav[data-enhanced="true"] .portfolio-nav__toggle { display: none; }
     .portfolio-nav__theme { align-self: center; }
     .portfolio-hero__inner--portrait { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
