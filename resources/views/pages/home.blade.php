@@ -2,8 +2,8 @@
 
 @section('content')
     @include('portfolio.components.hero', $hero)
-    @include('portfolio.components.case-studies')
-    @include('portfolio.components.portfolio', ['projects' => $projects])
+    <x-portfolio.case-studies :projects="$projects" />
+    <x-portfolio.project-grid :projects="$projects" :categories="$categories" />
     @include('portfolio.components.problem')
     @include('portfolio.components.offers')
     @include('portfolio.components.services', ['services' => $services])

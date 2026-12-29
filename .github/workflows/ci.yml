@@ -61,6 +61,8 @@ jobs:
         run: php artisan key:generate --force
       - name: Install JavaScript dependencies
         run: npm ci
+      - name: Test portfolio JavaScript
+        run: node --test tests/js/*.test.mjs
       - name: Build assets
         run: npm run build
       - name: Run PHP tests

@@ -1,5 +1,6 @@
 @import './portfolio/tokens.css';
 @import './portfolio/foundation.css';
+@import './portfolio/work.css';
 
 @layer base {
     html {
