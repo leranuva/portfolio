@@ -1,18 +1,19 @@
 import './bootstrap';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
-// Livewire.start() registers its bundled Alpine plugins, including persist and intersect.
+import { registerPortfolioNavigation } from './portfolio/navigation';
 
+// Livewire.start() registers its bundled Alpine plugins, including persist and intersect.
 Alpine.store('theme', {
-    dark: (() => {
-        if (typeof localStorage === 'undefined') return false;
-        const stored = localStorage.getItem('portfolio-dark');
-        if (stored !== null) return stored === 'true';
-        return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    })(),
+    dark: document.documentElement.classList.contains('dark'),
     toggle() {
         this.dark = !this.dark;
-        localStorage.setItem('portfolio-dark', this.dark);
+        if (window.portfolioTheme) {
+            window.portfolioTheme.set(this.dark);
+        } else {
+            document.documentElement.classList.toggle('dark', this.dark);
+        }
     },
 });
 
+registerPortfolioNavigation(Alpine);
 Livewire.start();

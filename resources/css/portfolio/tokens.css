@@ -1,0 +1,59 @@
+/* Semantic public-portfolio tokens. Keep Filament's theme independent. */
+:root {
+    color-scheme: light;
+    --portfolio-canvas: #fafaf9;
+    --portfolio-surface: #ffffff;
+    --portfolio-ink: #18181b;
+    --portfolio-muted: #52525b;
+    --portfolio-border: #d4d4d8;
+    --portfolio-accent: #4338ca;
+    --portfolio-accent-hover: #3730a3;
+    --portfolio-on-accent: #ffffff;
+    --portfolio-accent-soft: #e0e7ff;
+    --portfolio-focus: #4338ca;
+    --portfolio-container: 72rem;
+    --portfolio-reading: 66ch;
+    --portfolio-gutter: clamp(1.25rem, 4vw, 3rem);
+    --portfolio-space-1: 0.25rem;
+    --portfolio-space-2: 0.5rem;
+    --portfolio-space-3: 0.75rem;
+    --portfolio-space-4: 1rem;
+    --portfolio-space-6: 1.5rem;
+    --portfolio-space-8: 2rem;
+    --portfolio-space-12: 3rem;
+    --portfolio-space-16: 4rem;
+    --portfolio-space-24: 6rem;
+    --portfolio-section-space: clamp(3rem, 7vw, 6rem);
+    --portfolio-radius-control: 0.625rem;
+    --portfolio-radius-card: 1rem;
+    --portfolio-radius-media: 1.25rem;
+    --portfolio-shadow: 0 12px 32px rgb(24 24 27 / 8%);
+    --portfolio-header-height: 4.5rem;
+    --portfolio-type-label: 0.875rem;
+    --portfolio-type-body: 1rem;
+    --portfolio-type-lead: clamp(1rem, 1.6vw, 1.25rem);
+    --portfolio-type-display: clamp(2.75rem, 6vw, 5.25rem);
+    --portfolio-type-section: clamp(2rem, 4vw, 3.25rem);
+    --portfolio-motion: 180ms;
+}
+
+:root.dark {
+    color-scheme: dark;
+    --portfolio-canvas: #0c0c0f;
+    --portfolio-surface: #18181b;
+    --portfolio-ink: #f4f4f5;
+    --portfolio-muted: #a1a1aa;
+    --portfolio-border: #3f3f46;
+    --portfolio-accent: #a5b4fc;
+    --portfolio-accent-hover: #c7d2fe;
+    --portfolio-on-accent: #111827;
+    --portfolio-accent-soft: #262744;
+    --portfolio-focus: #a5b4fc;
+    --portfolio-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --portfolio-motion: 0ms;
+    }
+}

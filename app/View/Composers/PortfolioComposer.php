@@ -27,21 +27,9 @@ class PortfolioComposer
             $ogImage = $heroImage;
         }
 
-        $calendlyUrl = SiteSetting::get('calendly_url');
-        $navLinks = [
-            url('/') . '#home' => 'Home',
-            url('/') . '#problem' => 'Problem',
-            url('/') . '#about' => 'About',
-            url('/') . '#case-studies' => 'Cases',
-            url('/') . '#offers' => 'Offers',
-            url('/') . '#skills' => 'Skills',
-            url('/') . '#services' => 'Services',
-            url('/') . '#portfolio' => 'Portfolio',
-            url('/') . '#blog' => 'Blog',
-            url('/') . '#contact' => 'Contact',
-        ];
-        if ($calendlyUrl) {
-            $navLinks[url('/') . '#calendly'] = 'Book a call';
+        $navLinks = [];
+        foreach (config('portfolio.navigation', []) as $anchor => $label) {
+            $navLinks[route('home').'#'.$anchor] = __('portfolio.navigation.'.$label);
         }
 
         $view->with([

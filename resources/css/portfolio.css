@@ -1,20 +1,10 @@
+@import './portfolio/tokens.css';
+@import './portfolio/foundation.css';
+
 @layer base {
     html {
         scroll-behavior: smooth;
     }
-}
-
-@theme inline {
-    --theme: light;
-    --color-portfolio-bg-light: #fafaf9;
-    --color-portfolio-bg-dark: #0c0c0f;
-    --color-portfolio-surface: #ffffff;
-    --color-portfolio-surface-dark: #18181b;
-    --color-portfolio-accent: #4f46e5;
-    --color-portfolio-accent-hover: #4338ca;
-    --color-portfolio-muted: #71717a;
-    --color-portfolio-border: rgba(0, 0, 0, 0.06);
-    --color-portfolio-border-dark: rgba(255, 255, 255, 0.08);
 }
 
 /* Scroll reveal animation */

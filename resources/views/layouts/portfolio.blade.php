@@ -1,19 +1,7 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
-      x-data
-      x-bind:class="{ 'dark': $store.theme.dark }"
-      x-bind:style="$store.theme.dark ? '--theme: dark' : '--theme: light'">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    {{-- Evitar flash: aplicar tema antes de que Alpine cargue --}}
-    <script>
-        (function() {
-            const stored = localStorage.getItem('portfolio-dark');
-            const dark = stored !== null
-                ? stored === 'true'
-                : window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.classList.toggle('dark', dark);
-        })();
-    </script>
+    <script src="{{ asset('js/portfolio-theme-init.js') }}"></script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="@yield('metaDescription', $metaDescription ?? config('app.name'))">
@@ -41,10 +29,11 @@
     @vite(['resources/css/app.css', 'resources/css/portfolio.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="bg-[#fafaf9] dark:bg-[#0c0c0f] text-zinc-800 dark:text-zinc-200 font-sans antialiased transition-colors duration-500">
+<body class="portfolio-page font-sans antialiased">
+    <a href="#main-content" class="portfolio-skip-link">{{ __('portfolio.navigation.skip') }}</a>
     @include('portfolio.components.nav')
 
-    <main>
+    <main id="main-content" tabindex="-1">
         @yield('content')
     </main>
 

@@ -65,6 +65,20 @@ jobs:
         run: npm run build
       - name: Run PHP tests
         run: php artisan test
+      - name: Archive V2 staging assets
+        if: github.ref == 'refs/heads/feature/portfolio-v2' && matrix.php == '8.3'
+        run: |
+          tar -czf portfolio-v2-build.tar.gz -C public build
+          sha256sum portfolio-v2-build.tar.gz > portfolio-v2-build.sha256
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/feature/portfolio-v2' && matrix.php == '8.3'
+        with:
+          name: portfolio-v2-staging-assets
+          path: |
+            portfolio-v2-build.tar.gz
+            portfolio-v2-build.sha256
+          retention-days: 7
+          if-no-files-found: error
 
   quality:
     name: Formatting and dependency audits

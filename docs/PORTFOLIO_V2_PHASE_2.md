@@ -1,0 +1,79 @@
+# Portfolio V2 — Fase 2: identidad, sistema de diseño y arquitectura
+
+Rama exclusiva: `feature/portfolio-v2`. Entorno de validación: staging protegido. No desplegar ni modificar producción. Punto de partida: [cierre de fase 1](PORTFOLIO_V2_PHASE_1.md) y [reglas del proyecto](project_rules.md).
+
+## 2.1 Dirección creativa
+
+**Editorial técnico / product engineer.** Presentar a Ramiro Núñez Valverde como desarrollador full-stack capaz de entregar sistemas reales, no como un catálogo de herramientas. El sitio debe equilibrar dos recorridos: una persona que contrata un proyecto y un recruiter que quiere conocer experiencia, trabajos y CV. Mantener la identidad nominal y el contenido gestionado desde Filament; no sustituirlo por métricas, testimonios, certificaciones o fotografías inventadas.
+
+- Personalidad: clara, sobria, precisa, cercana; autoridad demostrada mediante casos reales.
+- Estética: estructura editorial, tipografía sans-serif con composición asimétrica, superficies neutras cálidas, acento índigo único, reglas finas, una jerarquía fuerte de texto. Evitar glassmorphism ornamental, degradados repetitivos, tarjetas decorativas y animaciones que demoren contenido.
+- Identidad: nombre como wordmark tipográfico, sin imponer un logotipo definitivo. Mantener idioma público inglés (existente); nuevos textos localizados en `lang/en/portfolio.php`. La elección creativa es una propuesta inicial revisable, no una marca aprobada.
+- Imágenes: utilizar las capturas reales de productos aportadas por el propietario y la foto existente configurada en Filament, cuando exista; sin stock genérico ni reconstrucciones de proyectos. Si no hay foto, el hero funciona con tipografía sola.
+- Mensaje primario: especialidad y propuesta de valor (desde SiteSetting), seguida de casos y proyectos; CTA principal de contacto, secundaria de trabajo. No sobrescribir texto ni datos de producción.
+
+## 2.2 Sistema de diseño
+
+Tokens semánticos implementados en `resources/css/portfolio/tokens.css`. Los colores son una evolución de los neutros y el índigo existentes; los temas se resuelven en una única capa, sin duplicar clases por cada componente. La hoja `foundation.css` define primitivas iniciales y el componente Blade `components/portfolio/button.blade.php` encapsula la variante del botón. Se conserva Tailwind v4 para composición y el tema de Filament permanece independiente.
+
+| Rol | Claro | Oscuro |
+| --- | --- | --- |
+| Canvas | #FAFAF9 | #0C0C0F |
+| Superficie | #FFFFFF | #18181B |
+| Texto principal | #18181B | #F4F4F5 |
+| Texto secundario | #52525B | #A1A1AA |
+| Borde | #D4D4D8 | #3F3F46 |
+| Acento / enlace | #4338CA | #A5B4FC |
+| Acento hover | #3730A3 | #C7D2FE |
+| Texto sobre acento | #FFFFFF | #111827 |
+| Acento suave | #E0E7FF | #262744 |
+
+Contraste calculado (sRGB) sobre canvas: principal claro 16.96:1, oscuro 17.77:1; secundario 7.40:1 y 7.62:1; acento 7.57:1 y 9.80:1; texto del botón principal 7.90:1 y 8.90:1. No implica certificación WCAG del sitio: imágenes, estados, controles, formularios y componentes heredados deberán auditarse individualmente.
+
+| Dimensión | Definición |
+| --- | --- |
+| Tipografía | Plus Jakarta Sans, ya existente, para interfaz y títulos V2; Cormorant Garamond se conserva durante la transición de secciones editoriales heredadas. No añadir descargas tipográficas en el primer corte. |
+| Display | clamp(2.75rem, 6vw, 5.25rem), 700, interlineado 1.12 |
+| Título de sección | clamp(2rem, 4vw, 3.25rem) |
+| Cuerpo / lead / label | 1rem / clamp(1rem, 1.6vw, 1.25rem) / 0.875rem |
+| Espaciado | Base 4px: 4, 8, 12, 16, 24, 32, 48, 64, 96; sección fluida 48–96px |
+| Contenedor | Máximo 72rem, margen interior 20–48px, lectura máxima 66ch |
+| Radios | Controles 10px, tarjetas 16px, medios 20px |
+| Interacción | Objetivos de interacción >=44px, foco visible 2px + separación, transición 180ms; reducir a 0ms con prefers-reduced-motion |
+| Responsive | Mobile-first; navegación de escritorio desde 64rem, CTA de ancho completo hasta 32rem |
+
+Inventario de componentes:
+- **Primer corte:** navegación única con lista semántica y menú móvil, selector de tema, skip link, hero responsive, botón primario/secundario, contenedor.
+- **Siguiente corte:** encabezado de sección, tarjeta de caso/proyecto con enlace nativo, chips/filtros con aria-pressed, tarjeta de servicio, formulario/feedback, artículo, pie y navegación contextual. Migrar de los estilos heredados por familias, no reestilizar Filament.
+- **Reglas:** CSS externo, tokens únicos, módulos JS para comportamiento, atributos Alpine declarativos y métodos nombrados; copy en traducciones, configuración o base de datos; sin estilos inline, scripts inline ni duplicar listas de navegación. El inicio de tema temprano se extrae a un archivo JS externo y sigue usando la misma clave de almacenamiento. Quedan expresiones y estilos inline heredados en componentes aún no migrados; no extender esa deuda.
+
+## 2.3 Arquitectura de información
+
+Menú público: **Work · Services · About · Insights · Contact**. La marca vuelve a Home. Las cinco entradas están centralizadas en `config/portfolio.php` y traducidas mediante el composer. El CTA Contact es el último enlace. Los usuarios no necesitan leer por separado el menú Problem / Offers / Skills / Portfolio. La página conserva todas las secciones y anchors históricos; la navegación primaria queda reducida sin eliminar contenido.
+
+| Orden de home | Anchor histórico | Intención |
+| --- | --- | --- |
+| 1 | #home | Especialidad, nombre, propuesta, contacto y trabajo |
+| 2 | #case-studies | Evidencia: problema, solución, tecnología; enlazar detalle existente cuando corresponda |
+| 3 | #portfolio | Proyectos con categorías y detalle |
+| 4 | #problem | Problema que el cliente reconoce |
+| 5 | #offers | Servicios orientados a resultado |
+| 6 | #services | Capacidades técnicas gestionadas en Filament |
+| 7 | #about | Experiencia y perfil |
+| 8 | #skills | Competencias en contexto; detalle secundario |
+| 9 | #blog | Insights y artículos |
+| 10 | #contact | Contacto directo, formulario y CV si configurado |
+| 11 | #calendly | Consulta opcional si está configurada; sin activar nueva integración |
+
+Mapa de rutas: mantener `/`, `/projects/{slug}`, `/blog/{slug}`, `/recursos/auditoria`, `/robots.txt`, `/sitemap.xml`, y rutas POST y de administración existentes. No crear rutas falsas para Work/Services/Insights ni cambiar slugs. Preservar UTM, CSRF, protección antiabuso, Markdown sanitizado, datos de Filament y metas. La reserva de llamada queda junto al contacto. No habilitar correos ni workers.
+
+## 2.4 Implementación incremental y criterios de aceptación
+
+- [x] Definir dirección visual, paleta, tipografía, espaciado, componentes, IA y mapeo de rutas.
+- [x] Implementar tokens, primitives, primer corte de navegación/hero y orden de secciones en la rama.
+- [ ] Validar CI, desplegar únicamente en staging protegido y comprobar responsive (320, 400, 768, 1024, 1440px), teclado, foco, tema persistente, enlaces históricos, formulario y ausencia de errores JS.
+- [ ] Migrar tarjetas y contenido de proyectos/casos, solucionar navegación de tarjetas con clic no semántico y eliminar animaciones inline heredadas.
+- [ ] Migrar servicios/ofertas, about, skills, blog, contacto y detalle; extraer sus textos estáticos a traducciones o datos con una única fuente, sin inventar contenido.
+- [ ] Validar estados vacíos, media real, accesibilidad manual y Lighthouse con baseline comparable; conservar noindex y protección HTTP.
+
+No sustituir la prueba de teclado por Lighthouse. Repetir auditorías PHP/JS, build, tests, e2e y verificación de seguridad antes del cierre. La nueva identidad debe validarse con el propietario antes del rediseño completo. Criterio de éxito: visitante entiende qué hace Ramiro, puede ver evidencia y contactar en pocos pasos; no objetivos métricos inventados.
