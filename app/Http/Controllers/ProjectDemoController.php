@@ -34,6 +34,7 @@ class ProjectDemoController extends Controller
     public function media(int $demo, string $slot): BinaryFileResponse
     {
         $demo = ProjectDemo::published()->findOrFail($demo);
+
         return $this->serveMedia($demo, $slot);
     }
 
