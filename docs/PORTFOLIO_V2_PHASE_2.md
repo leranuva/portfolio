@@ -77,3 +77,10 @@ Mapa de rutas: mantener `/`, `/projects/{slug}`, `/blog/{slug}`, `/recursos/audi
 - [ ] Validar estados vacíos, media real, accesibilidad manual y Lighthouse con baseline comparable; conservar noindex y protección HTTP.
 
 No sustituir la prueba de teclado por Lighthouse. Repetir auditorías PHP/JS, build, tests, e2e y verificación de seguridad antes del cierre. La nueva identidad debe validarse con el propietario antes del rediseño completo. Criterio de éxito: visitante entiende qué hace Ramiro, puede ver evidencia y contactar en pocos pasos; no objetivos métricos inventados.
+
+## 2.5 Evidencia del primer corte en staging (28/12/2026)
+
+- Código desplegado: `411cc29c43a32be13cce4b8f3ac16cb1448982f3`. [CI del código](https://github.com/leranuva/portfolio/actions/runs/52424538150): tres jobs exitosos, PHP 8.3/8.4, build, tests, Pint y auditorías Composer/npm. Artefacto compilado asociado al mismo SHA, con comprobación de integridad antes de copiar.
+- Despliegue exclusivamente en `staging.ramironuva.com`: comprobaciones de entorno y baseline, manifest/archivos verificados, respaldo privado `stage-pre-phase2-411cc29c` (modo 700) y confirmación `PHASE2_FOUNDATION_DEPLOYED`. Cachés de configuración y Blade regeneradas exitosamente. No hubo migraciones ni cambios en producción.
+- Prueba real en Edge: hero y navegación renderizados en escritorio, tema claro/oscuro y persistencia tras recarga; CTA de trabajo llega a `#case-studies`. Emulación a 400 y 320 px: botones apilados, hero sin desbordamiento horizontal visible; menú abre y navega a `#contact`, se cierra al elegir enlace y Escape devuelve foco visible al botón. Wordmark vuelve a `#home`. Formulario visible a ambos anchos, sin envío. Consola sin errores JS visibles durante la prueba (no equivale a una auditoría exhaustiva).
+- Pendiente el recorrido completo a 768, 1024 y 1440 px exactos, todas las rutas/componentes, envío sintético del formulario, verificación independiente de controles de seguridad y comparación Lighthouse. La lista 2.4 se mantiene abierta deliberadamente. La identidad requiere revisión del propietario antes de extenderla a las secciones heredadas.
