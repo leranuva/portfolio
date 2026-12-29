@@ -4,6 +4,7 @@
     @include('portfolio.components.hero', $hero)
     <x-portfolio.case-studies :projects="$projects" />
     <x-portfolio.project-grid :projects="$projects" :categories="$categories" />
+    <x-portfolio.demo-section :demos="$featuredDemos" />
     @include('portfolio.components.offers')
     @include('portfolio.components.services', ['services' => $services])
     @include('portfolio.components.about', $about)

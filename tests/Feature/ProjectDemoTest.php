@@ -1,0 +1,86 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Resources\ProjectDemos\ProjectDemoResource;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+class ProjectDemoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function project(): Project
+    {
+        return Project::create(['title' => 'Test project', 'published_at' => now()]);
+    }
+
+    public function test_gallery_filters_featured_and_project_links(): void
+    {
+        $project = $this->project();
+        $video = $project->demos()->create([
+            'title' => 'Published walkthrough', 'type' => 'video', 'video_url' => 'https://youtu.be/abcdefghijk',
+            'published_at' => now(), 'featured' => true,
+        ]);
+        $project->demos()->create(['title' => 'Hidden draft', 'type' => 'video']);
+        $project->demos()->create([
+            'title' => 'Public site', 'type' => 'external', 'url' => 'https://example.com', 'published_at' => now(),
+        ]);
+
+        $this->get(route('demos.index'))->assertOk()->assertSee('Published walkthrough')->assertSee('Public site')->assertDontSee('Hidden draft');
+        $this->get(route('demos.index', ['type' => 'video']))->assertOk()->assertSee('Published walkthrough')->assertDontSee('Public site');
+        $this->get(route('demos.show', $video))->assertOk()->assertSee('https://www.youtube-nocookie.com/embed/abcdefghijk');
+        $this->get(route('projects.show', $project->slug))->assertOk()->assertSee('Published walkthrough');
+        $this->get(route('home'))->assertOk()->assertSee('Published walkthrough')->assertDontSee('Hidden draft');
+    }
+
+    public function test_media_is_private_until_both_records_are_published(): void
+    {
+        Storage::fake('local');
+        $path = UploadedFile::fake()->image('cover.png')->store('project-demos', 'local');
+        $project = $this->project();
+        $demo = $project->demos()->create(['title' => 'Gallery', 'type' => 'gallery', 'cover' => $path]);
+        $this->get(route('demos.show', $demo))->assertNotFound();
+        $this->get(route('demos.media', [$demo, 'cover']))->assertNotFound();
+
+        $demo->update(['published_at' => now()->addDay()]);
+        $this->get(route('demos.media', [$demo, 'cover']))->assertNotFound();
+        $demo->update(['published_at' => now()]);
+        $this->get(route('demos.media', [$demo, 'cover']))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get(route('demos.media', [$demo, '0']))->assertNotFound();
+
+        $project->update(['published_at' => null]);
+        $this->get(route('demos.show', $demo))->assertNotFound();
+        $this->get(route('demos.media', [$demo, 'cover']))->assertNotFound();
+        $this->get(route('demos.index'))->assertDontSee('Gallery');
+    }
+
+    public function test_interactive_publication_requires_https_and_attestation(): void
+    {
+        $project = $this->project();
+        $demo = $project->demos()->create(['title' => 'Interactive test', 'type' => 'interactive', 'url' => 'http://example.com']);
+        try {
+            $demo->update(['published_at' => now()]);
+            $this->fail('Invalid publication was accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('data.url', $exception->errors());
+            $this->assertArrayHasKey('data.isolated_verified', $exception->errors());
+        }
+        $demo->update(['url' => 'https://example.com', 'isolated_verified' => true]);
+        $this->get(route('demos.show', $demo))->assertOk()->assertSee('rel="noopener noreferrer"', false);
+    }
+
+    public function test_filament_demos_use_existing_admin_allowlist(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->get(ProjectDemoResource::getUrl('index', panel: 'admin'))->assertForbidden();
+        config(['auth.admin_emails' => [strtolower($user->email)]]);
+        $this->get(ProjectDemoResource::getUrl('index', panel: 'admin'))->assertOk();
+        $this->get(ProjectDemoResource::getUrl('create', panel: 'admin'))->assertOk();
+    }
+}

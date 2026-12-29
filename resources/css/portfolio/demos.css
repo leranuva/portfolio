@@ -1,0 +1,60 @@
+.portfolio-demo-section {
+    padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.portfolio-demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem;
+    margin-block: 1.5rem;
+}
+
+.portfolio-demo-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.portfolio-demo-card__image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.portfolio-demo-card__content {
+    display: grid;
+    align-content: start;
+    gap: .75rem;
+    padding: 1.25rem;
+}
+
+.portfolio-demo-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-block: 1.5rem;
+}
+
+.portfolio-demo-filters [aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: .3em;
+    font-weight: 700;
+}
+
+.portfolio-demo-screenshots img {
+    width: 100%;
+    height: auto;
+    border-radius: .75rem;
+}
+
+.portfolio-demo-copy {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.portfolio-demo-pagination {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}

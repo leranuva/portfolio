@@ -7,6 +7,7 @@ use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Project extends Model
 {
@@ -38,6 +39,11 @@ class Project extends Model
         return $this->belongsTo(ProjectCategory::class, 'project_category_id');
     }
 
+    public function demos(): HasMany
+    {
+        return $this->hasMany(ProjectDemo::class);
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->whereNotNull('published_at')
@@ -53,6 +59,6 @@ class Project extends Model
         if (file_exists(public_path($path))) {
             return asset($path);
         }
-        return asset('storage/' . $path);
+        return asset('storage/'.$path);
     }
 }

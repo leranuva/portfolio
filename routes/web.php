@@ -6,6 +6,7 @@ use App\Http\Controllers\CalendlyWebhookController;
 use App\Http\Controllers\ContactFormController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectDemoController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +14,9 @@ Route::get('/', HomeController::class)->name('home');
 Route::post('/contact-form', ContactFormController::class)->middleware('throttle:contact-submissions')->name('contact.form.submit');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
+Route::get('/demos', [ProjectDemoController::class, 'index'])->name('demos.index');
+Route::get('/demos/{demo}', [ProjectDemoController::class, 'show'])->whereNumber('demo')->name('demos.show');
+Route::get('/demos/{demo}/media/{slot}', [ProjectDemoController::class, 'media'])->whereNumber('demo')->where('slot', 'cover|[0-9]+')->name('demos.media');
 Route::view('/recursos/auditoria', 'pages.lead-magnet')->name('lead-magnet.auditoria');
 
 Route::post('/webhooks/calendly', CalendlyWebhookController::class)
@@ -21,7 +25,7 @@ Route::post('/webhooks/calendly', CalendlyWebhookController::class)
     ->name('webhooks.calendly');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', fn () => response(
-    "User-agent: *\nAllow: /\n\nSitemap: " . url('/sitemap.xml'),
+    "User-agent: *\nAllow: /\n\nSitemap: ".url('/sitemap.xml'),
     200,
     ['Content-Type' => 'text/plain']
 ))->name('robots');

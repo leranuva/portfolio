@@ -12,6 +12,6 @@ class ProjectController extends Controller
     {
         $project = Project::published()->where('slug', $slug)->with('category')->firstOrFail();
 
-        return view('projects.show', ['project' => $project, 'detail' => $presentation->detail($project)]);
+        return view('projects.show', ['project' => $project, 'detail' => $presentation->detail($project), 'demos' => $project->demos()->published()->with('project')->displayOrder()->get()]);
     }
 }

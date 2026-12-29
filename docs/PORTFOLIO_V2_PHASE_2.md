@@ -129,3 +129,14 @@ No sustituir la prueba de teclado por Lighthouse. Repetir auditorías PHP/JS, bu
 - Artefacto CI ID 18108046423 asociado al mismo commit; se verificaron SHA-256 del ZIP y TAR interno, hashes Git de ocho archivos fuente y seis archivos baseline. En Hostinger: controles de entorno staging, debug desactivado, correo log, notificaciones desactivadas y protección HTTP, comprobación de checksums y baseline, respaldo privado `stage-pre-services-701a814a` (modo 700; 20,8 KB). Confirmación `PHASE2_SERVICES_DEPLOYED 701a814aa7e2c60efaad560d4b2ef71d9bfcd937`; cachés de configuración y Blade regeneradas. Sin cambios en producción, dependencias, datos, Filament ni configuración persistente.
 - Edge en staging: menú Services desde detalle y home llega a #offers; CTA de capacidades llega a #contact con formulario visible (sin envío), CTA secundario llega a #case-studies. Tres ofertas y tres capacidades reales (Web Development, APIs & Backend, Software Architecture) visibles; temas claro y oscuro. Emulación de 320 y 768 px: títulos, tarjetas, entregables y CTAs legibles sin recortes visibles; una columna a 320, tres tarjetas a 768 y escritorio. Menú móvil abre, navega a servicios, se cierra y Escape devuelve foco visible. No equivale a auditoría exhaustiva de accesibilidad.
 - Consola sin errores JavaScript visibles, pero DevTools indica dos advertencias de campos sin atributo autocomplete; el formulario heredado no se modificó en este corte. Resolver al migrar contacto. No se realizó una nueva medición Lighthouse; sigue pendiente la evaluación transversal. La propuesta de valor es una revisión editorial de los servicios existentes, no una afirmación de métricas o precios verificados; validar el copy comercial con el propietario.
+
+
+### 2.9 — Galería híbrida de demos
+
+- Catálogo público /demos con filtros y páginas individuales; demos destacadas en inicio y relacionadas con cada proyecto.
+- Administración en Filament > Portfolio > Demos: formatos interactivo, video, capturas y aplicación pública; borradores, fechas, orden y destacados.
+- Migración aditiva project_demos; medios privados, acceso público únicamente si demo y proyecto están publicados.
+- Publicación interactiva requiere HTTPS y declaración administrativa de aislamiento. Esta declaración no constituye verificación automática del entorno.
+- Antes de publicar cada demo real: entorno separado, datos sintéticos, permisos mínimos, sin correo/pagos reales, sin secretos públicos, límites de solicitudes, limpieza periódica y revisión de enlaces. Para proyectos de terceros, confirmar autorización y anonimizar capturas.
+- No se incluyen proyectos ficticios ni se publican URLs reales sin información del propietario.
+- Despliegue y verificación pendientes de CI y copia verificable de la base de staging.

@@ -48,6 +48,10 @@
             </div>
             @endif
 
+            @if($demos->isNotEmpty())
+                <x-portfolio.demo-section :demos="$demos" :standalone="false" />
+            @endif
+
             <footer class="portfolio-detail__actions">
                 @if($detail['liveUrl'])
                     <x-portfolio.button :href="$detail['liveUrl']" target="_blank" rel="noopener noreferrer">
