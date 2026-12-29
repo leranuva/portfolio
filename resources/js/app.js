@@ -1,10 +1,6 @@
 import './bootstrap';
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
-import persist from '@alpinejs/persist';
-import intersect from '@alpinejs/intersect';
-
-Alpine.plugin(persist);
-Alpine.plugin(intersect);
+// Livewire.start() registers its bundled Alpine plugins, including persist and intersect.
 
 Alpine.store('theme', {
     dark: (() => {
