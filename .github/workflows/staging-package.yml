@@ -10,10 +10,21 @@ jobs:
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: staging-ci-only
+          MYSQL_DATABASE: portfolio_synthetic
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 2832944a3e21515ce79ea949a00cbb77bcf3d926
+          ref: f089d0d2528055bf7d838ddf47c2d03b571dde75
           persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
@@ -41,6 +52,10 @@ jobs:
           npm ci
           npm audit --audit-level=info
           npm run build
+          # Create only synthetic demonstration data on the ephemeral CI database.
+          APP_ENV=testing DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=portfolio_synthetic DB_USERNAME=root DB_PASSWORD=staging-ci-only php artisan migrate --seed --force
+          mkdir -p /tmp/staging-output
+          mysqldump --host=127.0.0.1 --user=root --password=staging-ci-only --no-tablespaces --single-transaction --skip-add-drop-table portfolio_synthetic | gzip > /tmp/staging-output/synthetic-data.sql.gz
           rm .env
           mkdir -p /tmp/staging-package/portfolio-v2-app /tmp/staging-package/public-content /tmp/staging-output
           cp -a app bootstrap config database resources routes storage vendor artisan composer.json composer.lock .env.example /tmp/staging-package/portfolio-v2-app/
@@ -50,6 +65,7 @@ jobs:
           rm /tmp/staging-package/public-content/.htaccess
           # Adjust the front controller for a sibling private application directory.
           sed -i "s#\(\.\./\)storage/#\1portfolio-v2-app/storage/#g; s#\(\.\./\)vendor/#\1portfolio-v2-app/vendor/#g; s#\(\.\./\)bootstrap/#\1portfolio-v2-app/bootstrap/#g" /tmp/staging-package/public-content/index.php
+          sed -i '/^\$app->handleRequest/i $app->usePublicPath(__DIR__);' /tmp/staging-package/public-content/index.php
           php -l /tmp/staging-package/public-content/index.php
           grep -F '../portfolio-v2-app/vendor/autoload.php' /tmp/staging-package/public-content/index.php
           test ! -e /tmp/staging-package/portfolio-v2-app/.env
@@ -59,7 +75,7 @@ jobs:
           cd public-content
           zip -qr /tmp/staging-output/public-content.zip .
           cd /tmp/staging-output
-          sha256sum private-app.zip public-content.zip laravel-htaccess.txt > SHA256SUMS
+          sha256sum private-app.zip public-content.zip laravel-htaccess.txt synthetic-data.sql.gz > SHA256SUMS
           cat SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
