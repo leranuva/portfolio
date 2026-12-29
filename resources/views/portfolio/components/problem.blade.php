@@ -1,4 +1,4 @@
-<div id="problem" class="portfolio-value">
+<div class="portfolio-value">
     <div>
         <x-portfolio.section-heading id="value-heading" :title="__('portfolio.services.value_title')" />
         <p class="portfolio-value__lead">{{ __('portfolio.services.value_lead') }}</p>

@@ -119,6 +119,6 @@ No sustituir la prueba de teclado por Lighthouse. Repetir auditorías PHP/JS, bu
 ## 2.8 Cuarto corte: servicios y propuesta de valor
 
 - Propuesta de valor orientada a operaciones: automatizar tareas repetitivas, centralizar datos e integrar herramientas. Se mantiene el idioma inglés del sitio. Las tres modalidades existentes se presentan con entregables claros y sin ranking comercial no comprobado, precios o cifras inventadas.
-- Los anchors históricos #offers, #problem (ahora dentro del bloque de valor) y #services permanecen disponibles. La navegación Services llega al inicio de la propuesta. CTA al contacto y a casos de estudio.
+- Los anchors históricos #problem, #offers (ancla interna al inicio del mismo bloque) y #services permanecen disponibles. La navegación Services llega al inicio de la propuesta. CTA al contacto y a casos de estudio.
 - Capacidades técnicas: lista editorial con todos los registros existentes, ordenados por la consulta original y escapados; sin iconos decorativos dinámicos. Estado vacío explícito. Sin modificación de la BD, Filament, dependencias o rutas.
 - Componentes reutilizados y CSS externo con tokens V2, sin estilos, scripts o animaciones inline en los tres bloques. Pruebas de regresión de anclas, contenido, orden, escape y estado vacío. Evidencia de CI y staging pendiente.

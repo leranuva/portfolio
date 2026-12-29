@@ -1,5 +1,5 @@
-<section id="offers" class="portfolio-work-section" aria-labelledby="value-heading">
-    <div class="portfolio-container">
+<section id="problem" class="portfolio-work-section" aria-labelledby="value-heading">
+    <div id="offers" class="portfolio-container">
         @include('portfolio.components.problem')
 
         <div class="portfolio-offers">
