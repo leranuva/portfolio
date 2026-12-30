@@ -5,6 +5,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CalendlyWebhookController;
 use App\Http\Controllers\ContactFormController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LeadMagnetDownloadController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDemoController;
 use App\Http\Controllers\SitemapController;
@@ -20,6 +21,7 @@ Route::get('/demos/{demo}', [ProjectDemoController::class, 'show'])->whereNumber
 Route::get('/demos/{demo}/media/{slot}', [ProjectDemoController::class, 'media'])->whereNumber('demo')->where('slot', 'cover|[0-9]+')->name('demos.media');
 Route::get('/admin/project-demos/{demo}/preview/{slot}', [ProjectDemoController::class, 'preview'])->whereNumber('demo')->where('slot', 'cover|[0-9]+')->name('admin.demo-preview');
 Route::view('/recursos/auditoria', 'pages.lead-magnet')->name('lead-magnet.auditoria');
+Route::get('/recursos/auditoria/download', LeadMagnetDownloadController::class)->middleware('throttle:30,1')->name('lead-magnet.download');
 
 Route::post('/webhooks/calendly', CalendlyWebhookController::class)
     ->middleware('throttle:calendly-webhooks')

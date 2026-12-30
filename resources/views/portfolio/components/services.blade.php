@@ -9,6 +9,7 @@
             @endif
             <div class="portfolio-services__actions">
                 <x-portfolio.button href="#contact" variant="secondary">{{ __('portfolio.services.contact') }}</x-portfolio.button>
+                <x-portfolio.button :href="route('lead-magnet.auditoria')" variant="secondary">{{ __('portfolio.resource.title') }}</x-portfolio.button>
             </div>
         </div>
 

@@ -97,8 +97,10 @@
 .portfolio-booking-note { margin-top: var(--portfolio-space-3); }
 @media (min-width: 48rem) {
     .portfolio-editorial-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--portfolio-space-12); }
-    .portfolio-field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .portfolio-skill-groups > li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+@media (min-width: 64rem) {
+    .portfolio-field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 32rem) {
     .portfolio-contact-form > button { width: 100%; }

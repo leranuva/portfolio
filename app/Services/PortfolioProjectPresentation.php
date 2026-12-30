@@ -54,6 +54,8 @@ class PortfolioProjectPresentation
         $description = trim($project->description ?? '');
         $case = __('portfolio.case_studies.items.'.$project->slug);
 
+        $url = $this->httpUrl($project->url);
+
         return [
             'paragraphs' => $description === '' ? [] : preg_split('/\R\s*\R/u', $description),
             'summary' => self::summary($description, 160),
@@ -61,8 +63,23 @@ class PortfolioProjectPresentation
             'video' => $this->videoEmbed($project->video_url),
             'image' => $project->image_url,
             'media' => ['url' => $project->image_url],
-            'liveUrl' => $this->httpUrl($project->url),
+            'liveUrl' => $url,
+            'linkLabel' => $this->linkLabel($url),
+            'availability' => $project->slug === 'e-commerce-platform' ? __('portfolio.projects.in_development') : null,
         ];
+    }
+
+    private function linkLabel(?string $url): string
+    {
+        $host = strtolower((string) parse_url($url ?? '', PHP_URL_HOST));
+
+        if (in_array($host, ['github.com', 'www.github.com'], true)) {
+            $segments = explode('/', trim((string) parse_url($url, PHP_URL_PATH), '/'));
+
+            return __('portfolio.projects.'.(count($segments) === 1 ? 'github_profile' : 'github_link'));
+        }
+
+        return __('portfolio.projects.live');
     }
 
     private function httpUrl(?string $url): ?string

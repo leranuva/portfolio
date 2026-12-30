@@ -3,6 +3,7 @@
 use App\Models\Lead;
 use App\Models\LeadEvent;
 use App\Services\LeadEventService;
+use App\Services\LeadMagnetResource;
 use App\Services\PublicSubmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -22,6 +23,7 @@ new class extends Component
 
     public function mount(string $resourceSlug = 'auditoria'): void
     {
+        abort_unless(LeadMagnetResource::supports($resourceSlug), 404);
         $this->resourceSlug = $resourceSlug;
     }
 
@@ -37,14 +39,14 @@ new class extends Component
     {
         if (! RateLimiter::attempt('lead-magnet:ip:'.request()->ip(), 5, fn () => true)
             || ! RateLimiter::attempt('lead-magnet:global', 30, fn () => true)) {
-            $this->addError('email', 'Too many attempts. Please try again later.');
+            $this->addError('email', __('portfolio.resource.rate_limit'));
 
             return;
         }
 
         $data = $this->validate();
         if (! RateLimiter::attempt('lead-magnet:recipient:'.PublicSubmission::recipientKey($data['email']), 3, fn () => true, 3600)) {
-            $this->addError('email', 'Too many attempts. Please try again later.');
+            $this->addError('email', __('portfolio.resource.rate_limit'));
 
             return;
         }
@@ -70,43 +72,39 @@ new class extends Component
             });
         });
 
+        app(LeadMagnetResource::class)->grant($this->resourceSlug);
         $this->reset(['email', 'website']);
         $this->success = true;
     }
 };
 ?>
 
-<div>
+<div class="portfolio-contact-panel">
     @if($success)
-        <div class="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200/60 dark:border-emerald-800/40 text-emerald-800 dark:text-emerald-200 text-center">
-            <p class="font-medium">Request received.</p>
-        </div>
+        <div role="status" class="portfolio-feedback portfolio-feedback--success">{{ __('portfolio.resource.success') }}</div>
+        <x-portfolio.button :href="route('lead-magnet.download')">{{ __('portfolio.resource.download') }}</x-portfolio.button>
+        <p class="portfolio-editorial-copy">{{ __('portfolio.resource.format') }}</p>
     @else
-        <form wire:submit="submit" class="space-y-4">
-            <div>
-                <label for="lm-email" class="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-2">Email</label>
-                <input type="email"
-                       id="lm-email"
-                       wire:model="email"
-                       class="w-full px-5 py-3.5 rounded-xl border border-zinc-300/80 dark:border-zinc-600/80 bg-white dark:bg-zinc-900/50 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200 @error('email') border-red-500 @enderror"
-                       placeholder="your@email.com">
+        <form wire:submit="submit" class="portfolio-contact-form">
+            <div class="portfolio-field">
+                <label for="lm-email">{{ __('portfolio.resource.email') }}</label>
+                <input type="email" id="lm-email" wire:model="email" autocomplete="email" maxlength="254"
+                       required @error('email') aria-invalid="true" aria-describedby="lm-email-error" @enderror>
                 @error('email')
-                    <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    <p id="lm-email-error" class="portfolio-field-error" role="alert">{{ $message }}</p>
                 @enderror
             </div>
-            <div>
-                <label for="lm-website" class="block text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-2">Website (optional)</label>
-                <input type="url"
-                       id="lm-website"
-                       wire:model="website"
-                       placeholder="https://yoursite.com"
-                       class="w-full px-5 py-3.5 rounded-xl border border-zinc-300/80 dark:border-zinc-600/80 bg-white dark:bg-zinc-900/50 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all duration-200">
+            <div class="portfolio-field">
+                <label for="lm-website">{{ __('portfolio.resource.website') }} <span class="portfolio-field__optional">({{ __('portfolio.contact.optional') }})</span></label>
+                <input type="url" id="lm-website" wire:model="website" autocomplete="url" maxlength="255"
+                       @error('website') aria-invalid="true" aria-describedby="lm-website-error" @enderror>
+                @error('website')
+                    <p id="lm-website-error" class="portfolio-field-error" role="alert">{{ $message }}</p>
+                @enderror
             </div>
-            <button type="submit"
-                    wire:loading.attr="disabled"
-                    class="w-full px-8 py-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-60 text-white font-semibold rounded-xl transition-colors">
-                <span wire:loading.remove wire:target="submit">Request the resource</span>
-                <span wire:loading wire:target="submit">Sending...</span>
+            <button type="submit" wire:loading.attr="disabled" wire:target="submit" class="portfolio-button portfolio-button--primary">
+                <span wire:loading.remove wire:target="submit">{{ __('portfolio.resource.submit') }}</span>
+                <span wire:loading wire:target="submit">{{ __('portfolio.resource.sending') }}</span>
             </button>
         </form>
     @endif

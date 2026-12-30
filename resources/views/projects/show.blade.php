@@ -21,6 +21,9 @@
                     <p class="portfolio-work-label">{{ $project->category->name }}</p>
                 @endif
                 <h1 class="portfolio-detail__title">{{ $project->title }}</h1>
+                @if($detail['availability'])
+                    <p class="portfolio-work-label">{{ $detail['availability'] }}</p>
+                @endif
             </header>
 
             <x-portfolio.project-media :detail="$detail" :title="$project->title" />
@@ -55,7 +58,7 @@
             <footer class="portfolio-detail__actions">
                 @if($detail['liveUrl'])
                     <x-portfolio.button :href="$detail['liveUrl']" target="_blank" rel="noopener noreferrer">
-                        {{ __('portfolio.projects.live') }} <span aria-hidden="true">↗</span>
+                        {{ $detail['linkLabel'] }} <span aria-hidden="true">↗</span>
                     </x-portfolio.button>
                 @endif
                 <x-portfolio.button :href="route('home').'#contact'" :variant="$detail['liveUrl'] ? 'secondary' : 'primary'">

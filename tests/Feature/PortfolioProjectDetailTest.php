@@ -31,6 +31,22 @@ class PortfolioProjectDetailTest extends TestCase
             ->assertDontSee('embedUrl', false);
     }
 
+    public function test_github_profile_is_not_presented_as_a_live_project(): void
+    {
+        $project = Project::create([
+            'title' => 'E-commerce Platform',
+            'slug' => 'e-commerce-platform',
+            'url' => 'https://github.com/leranuva',
+            'published_at' => now(),
+        ]);
+
+        $this->get(route('projects.show', $project->slug))
+            ->assertOk()
+            ->assertSee('In development')
+            ->assertSee('View developer GitHub profile')
+            ->assertDontSee('View live project');
+    }
+
     public function test_generic_detail_omits_empty_sections_and_untrusted_media_and_links(): void
     {
         $project = Project::create([
