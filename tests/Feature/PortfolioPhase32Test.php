@@ -29,7 +29,7 @@ class PortfolioPhase32Test extends TestCase
         $this->get('/?inquiry[]=offer-web')->assertOk()->assertDontSee('name="inquiry_context"', false);
     }
 
-    public function test_context_is_validated_and_recorded_without_affecting_deduplication(): void
+    public function test_invalid_context_and_corrected_form_preserve_valid_context(): void
     {
         Mail::fake();
         Queue::fake();
@@ -47,6 +47,20 @@ class PortfolioPhase32Test extends TestCase
             ->assertSessionHasErrors('name');
         $this->get('/')->assertOk()->assertSee('name="inquiry_context" value="offer-web"', false)
             ->assertSee('value="Custom system"', false);
+    }
+
+    public function test_context_is_recorded_without_affecting_deduplication(): void
+    {
+        Mail::fake();
+        Queue::fake();
+        $data = [
+            'name' => 'Synthetic inquiry',
+            'email' => 'inquiry@example.test',
+            'project_type' => 'Custom system',
+            'budget_range' => 'medio',
+            'urgency' => 'flexible',
+            'utm_source' => 'campaign',
+        ];
         $this->post('/contact-form', [...$data, 'inquiry_context' => 'offer-web'])->assertSessionHas('contact_success');
         $this->post('/contact-form', [...$data, 'inquiry_context' => 'demo'])->assertSessionHas('contact_success');
         $this->assertDatabaseCount('leads', 1);
