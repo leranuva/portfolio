@@ -2,6 +2,8 @@
 :root {
     color-scheme: light;
     --portfolio-canvas: #fafaf9;
+    --portfolio-error: #b91c1c;
+    --portfolio-success: #166534;
     --portfolio-surface: #ffffff;
     --portfolio-ink: #18181b;
     --portfolio-muted: #52525b;
@@ -40,6 +42,8 @@
 :root.dark {
     color-scheme: dark;
     --portfolio-canvas: #0c0c0f;
+    --portfolio-error: #fca5a5;
+    --portfolio-success: #86efac;
     --portfolio-surface: #18181b;
     --portfolio-ink: #f4f4f5;
     --portfolio-muted: #a1a1aa;

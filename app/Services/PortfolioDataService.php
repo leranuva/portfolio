@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\BlogPost;
-use Illuminate\Support\Facades\Storage;
 use App\Models\Counter;
 use App\Models\Project;
 use App\Models\ProjectCategory;
@@ -11,6 +10,7 @@ use App\Models\Service;
 use App\Models\SiteSetting;
 use App\Models\Skill;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 
 class PortfolioDataService
 {
@@ -56,11 +56,12 @@ class PortfolioDataService
             'Tools',
             'Architecture',
         ];
-        $grouped = Skill::ordered()->get()->groupBy('category');
+        $grouped = Skill::ordered()->get()->groupBy(fn (Skill $skill) => trim($skill->category ?? '') ?: __('portfolio.skills.other'));
 
         return collect($categoryOrder)
             ->filter(fn (string $cat) => $grouped->has($cat))
-            ->mapWithKeys(fn (string $cat) => [$cat => $grouped->get($cat)]);
+            ->mapWithKeys(fn (string $cat) => [$cat => $grouped->get($cat)])
+            ->union($grouped);
     }
 
     public function getServices(): Collection
@@ -95,8 +96,22 @@ class PortfolioDataService
             'github' => SiteSetting::get('contact_github'),
             'twitter' => SiteSetting::get('contact_twitter'),
             'cvUrl' => $cvUrl,
-            'calendlyUrl' => SiteSetting::get('calendly_url'),
+            'calendlyUrl' => $this->calendlyUrl(SiteSetting::get('calendly_url')),
         ];
+    }
+
+    private function calendlyUrl(?string $url): ?string
+    {
+        if (! $url || ! filter_var($url, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+        if (($parts['scheme'] ?? null) !== 'https' || ! in_array(strtolower($parts['host'] ?? ''), config('portfolio.calendly_hosts'), true) || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])) {
+            return null;
+        }
+
+        return $url;
     }
 
     /**
@@ -108,6 +123,7 @@ class PortfolioDataService
         if (file_exists(public_path($path))) {
             return asset($path);
         }
+
         return Storage::url($path);
     }
 }

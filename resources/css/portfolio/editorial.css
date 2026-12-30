@@ -1,0 +1,128 @@
+/* Editorial sections, article cards and contact controls share the V2 primitives. */
+.portfolio-editorial-grid {
+    display: grid;
+    gap: var(--portfolio-space-8);
+    align-items: start;
+}
+.portfolio-editorial-grid > * { min-width: 0; }
+.portfolio-editorial-grid .portfolio-section-heading { margin-bottom: var(--portfolio-space-4); }
+.portfolio-editorial-copy {
+    max-width: var(--portfolio-reading);
+    color: var(--portfolio-muted);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.portfolio-about-text { white-space: pre-line; }
+.portfolio-counter-grid, .portfolio-skill-groups, .portfolio-article-grid, .portfolio-contact-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.portfolio-counter-grid, .portfolio-article-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--portfolio-space-4);
+}
+.portfolio-counter {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--portfolio-space-2);
+    padding: var(--portfolio-space-6);
+}
+.portfolio-counter dt { color: var(--portfolio-muted); overflow-wrap: anywhere; }
+.portfolio-counter dd {
+    color: var(--portfolio-accent);
+    font-size: var(--portfolio-type-section);
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.portfolio-skill-groups { border-top: 1px solid var(--portfolio-border); }
+.portfolio-skill-groups > li {
+    display: grid;
+    gap: var(--portfolio-space-3);
+    padding-block: var(--portfolio-space-4);
+    border-bottom: 1px solid var(--portfolio-border);
+}
+.portfolio-skill-groups h3 { font-weight: 700; overflow-wrap: anywhere; }
+.portfolio-article-grid > li { min-width: 0; }
+.portfolio-article-card {
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.portfolio-article-card__image {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+.portfolio-article-card__body {
+    display: grid;
+    align-content: start;
+    gap: var(--portfolio-space-3);
+    padding: var(--portfolio-space-6);
+}
+.portfolio-article-card__body a, .portfolio-contact-links a { text-decoration: underline; text-underline-offset: .2em; }
+.portfolio-article-card__body a:hover, .portfolio-contact-links a { color: var(--portfolio-accent); }
+.portfolio-empty-state { padding: var(--portfolio-space-6); }
+.portfolio-contact-panel { padding: clamp(1.25rem, 3vw, 2rem); }
+.portfolio-contact-form, .portfolio-field-row, .portfolio-field, .portfolio-contact-links {
+    display: grid;
+    gap: var(--portfolio-space-4);
+}
+.portfolio-contact-links { margin-top: var(--portfolio-space-6); overflow-wrap: anywhere; }
+.portfolio-field { gap: var(--portfolio-space-2); min-width: 0; }
+.portfolio-field label { font-weight: 700; }
+.portfolio-field__optional { font-size: var(--portfolio-type-label); font-weight: 400; color: var(--portfolio-muted); }
+.portfolio-field :is(input, select, textarea) {
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    border: 1px solid var(--portfolio-muted);
+    border-radius: var(--portfolio-radius-control);
+    background: var(--portfolio-canvas);
+    color: var(--portfolio-ink);
+    padding: var(--portfolio-space-3);
+    font: inherit;
+}
+.portfolio-field textarea { resize: vertical; }
+.portfolio-field [aria-invalid="true"] { border: 2px solid var(--portfolio-error); }
+.portfolio-field-error { color: var(--portfolio-error); font-size: var(--portfolio-type-label); overflow-wrap: anywhere; }
+.portfolio-feedback { padding: var(--portfolio-space-4); border: 1px solid currentColor; border-radius: var(--portfolio-radius-control); margin-bottom: var(--portfolio-space-4); }
+.portfolio-feedback--error { color: var(--portfolio-error); }
+.portfolio-feedback--success { color: var(--portfolio-success); }
+.portfolio-contact-form > button { justify-self: start; cursor: pointer; }
+.portfolio-booking-note { margin-top: var(--portfolio-space-3); }
+@media (min-width: 48rem) {
+    .portfolio-editorial-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--portfolio-space-12); }
+    .portfolio-field-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .portfolio-skill-groups > li { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+@media (max-width: 32rem) {
+    .portfolio-contact-form > button { width: 100%; }
+}
+/* Article body uses the same type scale, theme and reading width as project details. */
+.portfolio-article-reading { max-width: var(--portfolio-reading); margin-inline: auto; }
+.blog-content { margin-block: var(--portfolio-space-8); font-size: var(--portfolio-type-body); line-height: 1.8; color: var(--portfolio-ink); overflow-wrap: anywhere; }
+.blog-content > * + * { margin-top: 1.25em; }
+.blog-content :is(h1,h2,h3,h4,h5,h6) { font-weight: 700; line-height: 1.3; margin-block: 1.5em .5em; }
+.blog-content h1 { font-size: 1.875rem; }
+.blog-content h2 { font-size: 1.5rem; }
+.blog-content h3 { font-size: 1.25rem; }
+.blog-content a { color: var(--portfolio-accent); text-decoration: underline; text-underline-offset: .2em; }
+.blog-content :is(ul,ol) { padding-inline-start: 1.5em; }
+.blog-content ul { list-style: disc; }
+.blog-content ol { list-style: decimal; }
+.blog-content li + li { margin-top: .5em; }
+.blog-content blockquote { padding: var(--portfolio-space-4); border-inline-start: 4px solid var(--portfolio-accent); background: var(--portfolio-surface); }
+.blog-content code { padding: .2em .4em; background: var(--portfolio-accent-soft); border-radius: .25rem; font-size: .9em; }
+.blog-content pre { padding: var(--portfolio-space-4); background: var(--portfolio-surface); border: 1px solid var(--portfolio-border); border-radius: var(--portfolio-radius-control); overflow-x: auto; }
+.blog-content pre code { padding: 0; background: transparent; }
+.blog-content hr { border: 0; border-top: 1px solid var(--portfolio-border); }
+.blog-content img { max-width: 100%; height: auto; border-radius: var(--portfolio-radius-control); }
+.blog-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.blog-content :is(th,td) { padding: var(--portfolio-space-2); border: 1px solid var(--portfolio-border); text-align: start; }
+.blog-content th { background: var(--portfolio-surface); font-weight: 700; }
+.portfolio-related-articles { margin-top: var(--portfolio-section-space); }

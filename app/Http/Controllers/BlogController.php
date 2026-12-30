@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\MarkdownHelper;
 use App\Models\BlogPost;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class BlogController extends Controller
@@ -20,6 +22,8 @@ class BlogController extends Controller
         return view('blog.show', [
             'post' => $post,
             'relatedPosts' => $relatedPosts,
+            'articleHtml' => MarkdownHelper::toHtml($post->content ?? ''),
+            'articleDescription' => $post->excerpt ?: Str::limit(strip_tags($post->content ?? ''), 160),
         ]);
     }
 }
