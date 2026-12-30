@@ -4,16 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\ProjectDemo;
 use App\Models\User;
+use App\Services\ProjectDemoMedia;
 use App\Services\ProjectDemoPresentation;
+use App\Services\ProjectDemoSeo;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProjectDemoController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ProjectDemoSeo $seo): View
     {
         $type = $request->query('type');
         $type = in_array($type, ProjectDemo::TYPES, true) ? $type : null;
@@ -21,42 +22,31 @@ class ProjectDemoController extends Controller
             ->when($type, fn ($query) => $query->where('type', $type))
             ->paginate(12)->appends($type ? ['type' => $type] : []);
 
-        return view('demos.index', compact('demos', 'type'));
+        return view('demos.index', ['demos' => $demos, 'type' => $type, 'seo' => $seo->catalogue($demos, $type)]);
     }
 
-    public function show(int $demo, ProjectDemoPresentation $presentation): View
+    public function show(int $demo, ProjectDemoPresentation $presentation, ProjectDemoSeo $seo): View
     {
         $demo = ProjectDemo::published()->with('project')->findOrFail($demo);
 
-        return view('demos.show', ['demo' => $demo, 'detail' => $presentation->detail($demo)]);
+        $detail = $presentation->detail($demo);
+
+        return view('demos.show', ['demo' => $demo, 'detail' => $detail, 'seo' => $seo->detail($demo, $detail['image'])]);
     }
 
-    public function media(int $demo, string $slot): BinaryFileResponse
+    public function media(Request $request, int $demo, string $slot, ProjectDemoMedia $media): Response
     {
         $demo = ProjectDemo::published()->findOrFail($demo);
 
-        return $this->serveMedia($demo, $slot);
+        return $media->serve($demo, $slot, $request->query('width'));
     }
 
-    public function preview(Request $request, int $demo, string $slot): BinaryFileResponse
+    public function preview(Request $request, int $demo, string $slot, ProjectDemoMedia $media): Response
     {
         $user = $request->user();
 
         abort_unless($user instanceof User && $user->canAccessPanel(Filament::getPanel('admin')), 403);
 
-        return $this->serveMedia(ProjectDemo::findOrFail($demo), $slot);
-    }
-
-    private function serveMedia(ProjectDemo $demo, string $slot): BinaryFileResponse
-    {
-        $path = ProjectDemoPresentation::mediaPath($demo, $slot);
-        $mime = ProjectDemoPresentation::imageMime($path);
-        abort_unless($mime, 404);
-
-        return response()->file(Storage::disk('local')->path($path), [
-            'Content-Type' => $mime,
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store',
-        ]);
+        return $media->serve(ProjectDemo::findOrFail($demo), $slot);
     }
 }

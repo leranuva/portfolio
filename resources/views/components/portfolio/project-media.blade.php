@@ -11,10 +11,6 @@
     </div>
 @elseif($detail['image'])
     <figure class="portfolio-detail__media">
-        <img src="{{ $detail['image'] }}" alt="{{ $title }}"
-             @if($detail['image_dimensions'] ?? null)
-                 width="{{ $detail['image_dimensions']['width'] }}" height="{{ $detail['image_dimensions']['height'] }}"
-             @endif
-             loading="eager" fetchpriority="{{ $priority ? 'high' : 'auto' }}" decoding="async">
+        <x-portfolio.responsive-image :image="$detail['media']" :alt="$title" :sizes="$detail['image_sizes'] ?? null" :priority="$priority" :eager="true" />
     </figure>
 @endif

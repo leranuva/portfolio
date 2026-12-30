@@ -8,9 +8,13 @@
 
     <title>@yield('metaTitle', $metaTitle ?? config('app.name'))</title>
 
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    @if($robotsNoindex)
+        <meta name="robots" content="noindex, follow">
+    @endif
     {{-- Open Graph --}}
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:title" content="@yield('metaTitle', $metaTitle ?? config('app.name'))">
     <meta property="og:description" content="@yield('metaDescription', $metaDescription ?? config('app.name'))">
     <meta property="og:locale" content="{{ str_replace('_', '-', app()->getLocale()) }}">

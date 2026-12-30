@@ -1,7 +1,7 @@
-@extends('layouts.portfolio')
+@extends('layouts.portfolio', ['pageSeo' => $seo])
 
-@section('metaTitle', $demo->title.' — '.config('app.name'))
-@section('metaDescription', \App\Services\PortfolioProjectPresentation::summary($demo->description, 160) ?: $demo->title)
+@section('metaTitle', e($seo['title']))
+@section('metaDescription', e($seo['description']))
 @section('content')
     <article class="portfolio-detail portfolio-demo-detail">
         <div class="portfolio-container">
@@ -44,7 +44,7 @@
                     <h2 class="portfolio-detail__heading">{{ __('project_demos.screenshots') }}</h2>
                     <div class="portfolio-demo-grid portfolio-demo-screenshots">
                         @foreach($detail['screenshots'] as $screenshot)
-                            <a href="{{ $screenshot['url'] }}"><img src="{{ $screenshot['url'] }}" width="{{ $screenshot['width'] }}" height="{{ $screenshot['height'] }}" alt="{{ __('project_demos.screenshot', ['title' => $demo->title, 'number' => $loop->iteration]) }}" loading="lazy" decoding="async"></a>
+                            <a href="{{ $screenshot['url'] }}"><x-portfolio.responsive-image :image="$screenshot" :alt="__('project_demos.screenshot', ['title' => $demo->title, 'number' => $loop->iteration])" :sizes="$detail['screenshot_sizes']" /></a>
                         @endforeach
                     </div>
                 </section>

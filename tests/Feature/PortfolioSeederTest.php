@@ -22,6 +22,10 @@ class PortfolioSeederTest extends TestCase
     {
         $this->seed(PortfolioSeeder::class);
 
+        $blueDraft = Project::where('slug', 'blue-draft-project')->firstOrFail();
+        $this->assertSame('https://bluedraft.cc/', $blueDraft->url);
+        $blueDraft->update(['url' => 'https://example.com/editorial']);
+
         $project = Project::where('slug', 'e-commerce-platform')->firstOrFail();
         $project->update(['description' => 'Edited project', 'published_at' => null]);
         $category = ProjectCategory::where('slug', 'ecommerce')->firstOrFail();
@@ -52,6 +56,7 @@ class PortfolioSeederTest extends TestCase
             $this->assertDatabaseCount($table, $count);
         }
 
+        $this->assertSame('https://example.com/editorial', $blueDraft->fresh()->url);
         $this->assertSame('Edited project', $project->fresh()->description);
         $this->assertNull($project->fresh()->published_at);
         $this->assertSame('Edited category', $category->fresh()->name);

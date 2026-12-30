@@ -1,7 +1,7 @@
-@extends('layouts.portfolio')
+@extends('layouts.portfolio', ['pageSeo' => $seo])
 
-@section('metaTitle', __('project_demos.title').' — '.config('app.name'))
-@section('metaDescription', __('project_demos.intro'))
+@section('metaTitle', e($seo['title']))
+@section('metaDescription', e($seo['description']))
 
 @section('content')
     <section class="portfolio-detail">

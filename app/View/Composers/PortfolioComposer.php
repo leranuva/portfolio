@@ -33,13 +33,32 @@ class PortfolioComposer
             $navLinks[route('home').'#'.$anchor] = __('portfolio.navigation.'.$label);
         }
 
+        $pageSeo = $view->getData()['pageSeo'] ?? null;
+        $schema = $pageSeo['schema'] ?? $this->siteSchema($heroName, $heroTitle, $metaTitle, $metaDescription, $ogImage);
+
         $view->with([
+            'canonicalUrl' => $pageSeo['canonical'] ?? url()->current(),
+            'robotsNoindex' => app()->environment('staging') || ($pageSeo['noindex'] ?? false),
+            'seoSchema' => $schema,
             'heroName' => $heroName,
             'navLinks' => $navLinks,
             'metaTitle' => $metaTitle,
             'metaDescription' => $metaDescription,
-            'ogImage' => $ogImage,
+            'ogImage' => $pageSeo ? $pageSeo['image'] : $ogImage,
         ]);
+    }
+
+    private function siteSchema(string $name, string $job, string $title, string $description, ?string $image): array
+    {
+        $person = ['@context' => 'https://schema.org', '@type' => 'Person', 'name' => $name, 'jobTitle' => $job, 'description' => $description, 'url' => route('home')];
+        if ($image) {
+            $person['image'] = $image;
+        }
+        if ($email = SiteSetting::get('contact_email')) {
+            $person['email'] = $email;
+        }
+
+        return [$person, ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $title, 'description' => $description, 'url' => route('home')]];
     }
 
     private function excerpt(string $text, int $length = 160): string

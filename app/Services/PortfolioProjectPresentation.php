@@ -60,6 +60,7 @@ class PortfolioProjectPresentation
             'case' => is_array($case) ? $case : null,
             'video' => $this->videoEmbed($project->video_url),
             'image' => $project->image_url,
+            'media' => ['url' => $project->image_url],
             'liveUrl' => $this->httpUrl($project->url),
         ];
     }

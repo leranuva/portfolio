@@ -103,17 +103,21 @@ class ProjectDemoPresentation
     public function detail(ProjectDemo $demo): array
     {
         $screenshots = [];
-        foreach ($demo->screenshots ?? [] as $index => $path) {
-            if ($dimensions = self::imageDimensions($path)) {
-                $screenshots[] = ['url' => route('demos.media', [$demo, $index]), ...$dimensions];
+        foreach (array_keys($demo->screenshots ?? []) as $index) {
+            if ($image = ProjectDemoMedia::image($demo, (string) $index)) {
+                $screenshots[] = $image;
             }
         }
 
+        $cover = ProjectDemoMedia::image($demo, 'cover');
+
         return [
             'video' => (new PortfolioProjectPresentation)->videoEmbed($demo->video_url),
-            'image' => self::imageMime($demo->cover) ? route('demos.media', [$demo, 'cover']) : null,
-            'image_dimensions' => self::imageDimensions($demo->cover),
+            'image' => $cover['url'] ?? null,
+            'media' => $cover,
+            'image_sizes' => ProjectDemoMedia::DETAIL_SIZES,
             'screenshots' => $screenshots,
+            'screenshot_sizes' => ProjectDemoMedia::CARD_SIZES,
             'launch' => in_array($demo->type, ['interactive', 'external'], true)
                 && ($demo->type !== 'interactive' || $demo->isolated_verified) ? self::launchUrl($demo->url) : null,
             'features' => array_values(array_filter(array_map('trim', preg_split('/\\R/', $demo->features ?? '')))),

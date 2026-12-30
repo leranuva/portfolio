@@ -193,7 +193,7 @@ class PortfolioSeeder extends Seeder
                 'title' => 'Blue Draft Project',
                 'description' => "Modern web project developed with cutting-edge technologies. A comprehensive application featuring responsive design, interactive functionalities, API integrations, and an optimized user experience. A robust system that combines a modern frontend with a scalable backend to deliver a complete and professional solution.\n\nDesigned the complete system architecture, implemented the backend with RESTful APIs, and developed the frontend using interactive components and modern design.",
                 'category' => $webApp,
-                'url' => 'https://leranuva.com',
+                'url' => 'https://bluedraft.cc/',
                 'order' => 2,
             ],
             [
