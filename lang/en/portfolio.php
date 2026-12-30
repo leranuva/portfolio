@@ -21,14 +21,14 @@ return [
         'title' => 'Case studies',
         'problem' => 'Client problem',
         'solution' => 'Solution delivered',
-        'impact' => 'Impact',
+        'impact' => 'Delivered capabilities',
         'technologies' => 'Technologies',
         'detail' => 'View project details',
         'items' => [
             'blue-draft-project' => [
                 'title' => 'BlueDraft',
                 'problem' => 'BlueDraft needed a modern, scalable web platform for NYC construction services with automated lead capture, email workflows, and district-specific pages.',
-                'solution' => 'Built a responsive, fully scalable website with automated contact flows, multi-district pillar pages, lead scoring, email sequence automation, and an admin panel for internal management, improving lead conversion and operational efficiency.',
+                'solution' => 'Built a responsive website with automated contact flows, district-specific pages, lead scoring, email workflows, and an administration panel for managing enquiries.',
                 'technologies' => ['Laravel 12', 'Livewire', 'Tailwind CSS v4', 'Filament 5', 'REST APIs'],
             ],
             'flat-rate-imports-quoting-system' => [
@@ -36,7 +36,7 @@ return [
                 'problem' => 'Customers in Ecuador needed a simple way to calculate import costs, select shipping methods, and track U.S. purchases, while admins required full control over products, taxes, and content.',
                 'solution' => 'Developed a Laravel 12 web application with Tailwind CSS & Alpine.js featuring a smart import quotation system, dynamic admin panel, theme management, shipment tracking, PDF export, and responsive Glassmorphism UI.',
                 'technologies' => ['Laravel 12', 'PHP 8.2+', 'MySQL', 'Tailwind CSS 3.1', 'Alpine.js 3.4', 'Vite', 'Blade components', 'jsPDF'],
-                'impact' => 'Streamlined import workflow, improved user experience, and provided admins with a scalable, secure management system.',
+                'impact' => 'Public quotation workflow, shipment tracking, PDF export and administration of catalogue and pricing inputs.',
             ],
         ],
     ],
@@ -50,23 +50,24 @@ return [
         ],
         'offers_title' => 'Choose the support your project needs',
         'offers' => [
-            [
+            'automation' => [
                 'title' => 'Process automation',
                 'description' => 'Reduce manual work by connecting tools and turning repetitive tasks into reliable workflows.',
                 'deliverables' => ['Process audit', 'Custom workflow development', 'API and tool integration', 'Delivery and support'],
             ],
-            [
+            'web' => [
                 'title' => 'Custom web systems',
                 'description' => 'Bring operations into a web application designed around your business processes.',
                 'deliverables' => ['Administration dashboard', 'Users and permissions', 'Internal automation', 'Deployment and maintenance'],
             ],
-            [
+            'maintenance' => [
                 'title' => 'Ongoing development',
                 'description' => 'Keep an existing application moving forward with flexible development and technical support.',
                 'deliverables' => ['Ongoing development', 'Optimization and support', 'Monthly retainer'],
             ],
         ],
         'contact' => 'Discuss your project',
+        'offer_contact' => 'Discuss this service',
         'work' => 'See how I work',
         'capabilities_title' => 'Technical capabilities',
         'capabilities_lead' => 'Explore the technical services available for your project.',

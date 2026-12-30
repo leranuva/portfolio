@@ -61,9 +61,9 @@
                         {{ $detail['linkLabel'] }} <span aria-hidden="true">↗</span>
                     </x-portfolio.button>
                 @endif
-                <x-portfolio.button :href="route('home').'#contact'" :variant="$detail['liveUrl'] ? 'secondary' : 'primary'">
+                <x-portfolio.inquiry-button context="project" :variant="$detail['liveUrl'] ? 'secondary' : 'primary'">
                     {{ __('portfolio.projects.contact') }}
-                </x-portfolio.button>
+                </x-portfolio.inquiry-button>
             </footer>
         </div>
     </article>

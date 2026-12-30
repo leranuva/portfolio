@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ProjectDemo;
 use App\Services\PortfolioDataService;
+use App\Services\PortfolioInquiry;
 use App\Services\PublicSubmission;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -18,6 +19,7 @@ class HomeController extends Controller
     {
         $tracking = PublicSubmission::tracking($request->query());
         $request->session()->put($tracking);
+        $inquiry = PortfolioInquiry::context($request->session()->getOldInput('inquiry_context', $request->query('inquiry')));
 
         return view('pages.home', [
             'hero' => $this->portfolioData->getHeroData(),
@@ -29,6 +31,8 @@ class HomeController extends Controller
             'categories' => $this->portfolioData->getProjectCategories(),
             'blogPosts' => $this->portfolioData->getBlogPosts(),
             'contact' => $this->portfolioData->getContactData(),
+            'inquiryContext' => $inquiry,
+            'inquiryPrefill' => PortfolioInquiry::prefill($inquiry),
             'contactTracking' => PublicSubmission::tracking($request->session()->only(PublicSubmission::TRACKING_FIELDS)),
         ]);
     }

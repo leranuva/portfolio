@@ -18,6 +18,8 @@
                         <x-portfolio.button :href="$detail['launch']" target="_blank" rel="noopener noreferrer">{{ __('project_demos.launch') }} ↗</x-portfolio.button>
                         @if($demo->type === 'interactive')
                             <p>{{ __('project_demos.synthetic') }}</p>
+                        @elseif($demo->type === 'external')
+                            <p class="portfolio-editorial-copy">{{ __('project_demos.external_notice') }}</p>
                         @endif
                     @endif
                 </div>
@@ -49,6 +51,10 @@
                     </div>
                 </section>
             @endif
+            <footer class="portfolio-detail__actions">
+                <x-portfolio.inquiry-button context="demo" />
+                <x-portfolio.button :href="route('projects.show', $demo->project->slug)" variant="secondary">{{ __('portfolio.projects.detail') }}</x-portfolio.button>
+            </footer>
         </div>
     </article>
 @endsection

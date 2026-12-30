@@ -1,4 +1,4 @@
-@props(['offer'])
+@props(['offer', 'context'])
 
 <article class="portfolio-work-card portfolio-offer">
     <h3 class="portfolio-work-card__title">{{ $offer['title'] }}</h3>
@@ -8,4 +8,5 @@
             <li>{{ $deliverable }}</li>
         @endforeach
     </ul>
+    <x-portfolio.inquiry-button :context="$context" variant="secondary">{{ __('portfolio.services.offer_contact') }}</x-portfolio.inquiry-button>
 </article>

@@ -27,7 +27,7 @@ class PortfolioProjectDetailTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('rel="noopener noreferrer"', false)
             ->assertSee('href="'.route('home').'#portfolio"', false)
-            ->assertSee('href="'.route('home').'#contact"', false)
+            ->assertSee('href="'.route('home', ['inquiry' => 'project']).'#contact"', false)
             ->assertDontSee('embedUrl', false);
     }
 

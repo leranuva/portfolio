@@ -8,6 +8,7 @@ return [
     'empty' => 'No demos are published in this view yet.',
     'view' => 'View demo',
     'launch' => 'Open application',
+    'external_notice' => 'Live public website, not a sandbox. Explore its public pages without submitting test enquiries, orders or personal information.',
     'synthetic' => 'Demo environment. Do not enter personal or confidential information.',
     'instructions' => 'How to explore',
     'features' => 'What you can explore',

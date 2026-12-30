@@ -19,8 +19,9 @@ class ContactField extends Component
         public ?string $autocomplete = null,
         public ?int $maxlength = null,
         public int $rows = 3,
+        public string $default = '',
     ) {
-        $value = old($this->name);
+        $value = old($this->name, $this->default);
         $this->value = is_string($value) ? $value : '';
     }
 

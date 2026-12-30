@@ -13,6 +13,9 @@
         @endif
         <form method="POST" action="{{ route('contact.form.submit') }}" class="portfolio-contact-form">
             @csrf
+            @if($inquiryContext)
+                <input type="hidden" name="inquiry_context" value="{{ $inquiryContext }}">
+            @endif
             @foreach($contactTracking as $field => $value)
                 <input type="hidden" name="{{ $field }}" value="{{ $value }}">
             @endforeach
@@ -25,7 +28,7 @@
                 <x-portfolio.contact-field name="name" id="contact-name" :label="__('portfolio.contact.name')" autocomplete="name" :maxlength="255" :required="true" />
                 <x-portfolio.contact-field name="email" id="contact-email" :label="__('portfolio.contact.email')" kind="email" autocomplete="email" :maxlength="254" :required="true" />
             </div>
-            <x-portfolio.contact-field name="project_type" id="contact-project-type" :label="__('portfolio.contact.project_type')" :maxlength="255" :required="true" />
+            <x-portfolio.contact-field name="project_type" id="contact-project-type" :label="__('portfolio.contact.project_type')" :default="$inquiryPrefill" :maxlength="255" :required="true" />
             <x-portfolio.contact-field name="what_to_automate" id="contact-what-automate" :label="__('portfolio.contact.automation')" kind="textarea" :maxlength="1000" />
             <div class="portfolio-field-row">
                 <x-portfolio.contact-field name="budget_range" id="contact-budget" :label="__('portfolio.contact.budget')" kind="select" :options="__('portfolio.contact.budgets')" :required="true" />

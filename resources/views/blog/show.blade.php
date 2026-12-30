@@ -41,7 +41,8 @@
                 </section>
             @endif
             <footer class="portfolio-detail__actions">
-                <x-portfolio.button :href="route('home').'#contact'">{{ __('portfolio.projects.contact') }}</x-portfolio.button>
+                <x-portfolio.inquiry-button context="article" />
+                <x-portfolio.button :href="route('lead-magnet.auditoria')" variant="secondary">{{ __('portfolio.resource.submit') }}</x-portfolio.button>
             </footer>
         </div>
     </article>

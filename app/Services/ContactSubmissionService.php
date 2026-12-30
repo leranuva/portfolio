@@ -23,17 +23,18 @@ class ContactSubmissionService
 
     public function submit(array $data): void
     {
-        $payload = Arr::except($data, [...PublicSubmission::TRACKING_FIELDS, 'company_website', 'cf-turnstile-response']);
-        $message = PublicSubmission::once('lead', $payload, fn () => $this->store($payload, PublicSubmission::tracking($data)));
+        $payload = Arr::except($data, [...PublicSubmission::TRACKING_FIELDS, 'company_website', 'cf-turnstile-response', 'inquiry_context']);
+        $context = PortfolioInquiry::context($data['inquiry_context'] ?? null);
+        $message = PublicSubmission::once('lead', $payload, fn () => $this->store($payload, PublicSubmission::tracking($data), $context));
 
         if ($message && config('contact.notify_admin')) {
             $this->notifyAdmin($message);
         }
     }
 
-    private function store(array $data, array $tracking): ContactMessage
+    private function store(array $data, array $tracking, ?string $context): ContactMessage
     {
-        return DB::transaction(function () use ($data, $tracking): ContactMessage {
+        return DB::transaction(function () use ($data, $tracking, $context): ContactMessage {
             $score = $this->scoring->calculateScore($data);
             $lead = Lead::create([
                 ...$data,
@@ -43,7 +44,11 @@ class ContactSubmissionService
                 'source' => Lead::SOURCE_CONTACT,
             ]);
 
-            $this->events->record($lead, LeadEvent::TYPE_LEAD_CREATED, ['score' => $score]);
+            $metadata = ['score' => $score];
+            if ($context) {
+                $metadata['inquiry_context'] = $context;
+            }
+            $this->events->record($lead, LeadEvent::TYPE_LEAD_CREATED, $metadata);
 
             return ContactMessage::create([
                 'name' => $lead->name,

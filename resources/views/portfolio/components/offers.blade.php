@@ -5,9 +5,9 @@
         <div class="portfolio-offers">
             <x-portfolio.section-heading id="offers-heading" :title="__('portfolio.services.offers_title')" />
             <ul class="portfolio-offers__grid" aria-labelledby="offers-heading">
-                @foreach (__('portfolio.services.offers') as $offer)
+                @foreach (__('portfolio.services.offers') as $key => $offer)
                     <li>
-                        <x-portfolio.offer-card :offer="$offer" />
+                        <x-portfolio.offer-card :offer="$offer" :context="'offer-'.$key" />
                     </li>
                 @endforeach
             </ul>
