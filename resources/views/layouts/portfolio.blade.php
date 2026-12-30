@@ -28,9 +28,7 @@
 
     @include('portfolio.components.seo-schema')
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700&family=cormorant-garamond:400,500,600,700" rel="stylesheet">
-
+    <link rel="preload" href="{{ Vite::asset('node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     @vite(['resources/css/app.css', 'resources/css/portfolio.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
