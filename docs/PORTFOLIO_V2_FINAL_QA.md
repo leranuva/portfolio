@@ -77,3 +77,43 @@ Edge DevTools Lighthouse 13.6.0, navigation mode, simulated Moto G Power; authen
 The previous two demo scores were reproduced, with no CLS regression; gallery LCP was lower in this run. SEO remains 69 under protected/noindex staging; this is not public SEO validation. A perfect automated accessibility score is not WCAG certification.
 
 **QA-01: resolved on the tested candidate; actual Narrator menu check passed.** The release is still conditional on previously documented device/engine and production-specific gates. No production access, deployment, merge, real form submission, security configuration change or new credential was performed.
+
+
+## Navigation expansion regression — 2026-12-29 (America/New_York)
+
+This addendum is the latest QA evidence for the deployed navigation candidate and supersedes the preceding Lighthouse table for the three measured routes. Historical QA and remediation evidence is retained.
+
+### Candidate, change and CI
+
+- Deployed application candidate: [`24ae860e37640c4dcf6190a5c854581ecbf372a8`](https://github.com/leranuva/portfolio/commit/24ae860e37640c4dcf6190a5c854581ecbf372a8), exclusively on `feature/portfolio-v2`.
+- Shared menu now exposes seven ordered destinations: Work → Projects → Demos → Services → About → Insights → Contact. Projects targets the existing home fragment `#portfolio` (Featured projects), and Demos targets the named gallery route `/demos` (not an external application or a fragile fragment). Previous link destinations are retained. Regression test asserts the exact ordered, unique destinations on home and gallery.
+- [CI run 52677592113](https://github.com/leranuva/portfolio/actions/runs/52677592113) for the navigation commit was rechecked: completed successfully. PHP 8.3/8.4, isolated MySQL 8.0, formatting and dependency audit jobs passed; JS/PHP tests and asset builds passed.
+- Staging deployment previously verified the three changed application files against their baseline, recorded a private verified source backup (`stage-pre-nav-24ae860`), rebuilt application caches and returned `NAV_DEPLOYED_24ae860`. No database or asset changes were needed. This QA session made no further deployment, application, dependency, schema, credential or data changes.
+
+### Lighthouse mobile regression
+
+Edge DevTools, Navigation mode, mobile simulation (412 × 823 during audit), four categories selected on authenticated staging. One new laboratory run per route, same route set as QA-01 remediation. Score order: performance/accessibility/best practices/SEO. Report URLs and metric values were read directly from the Lighthouse panel.
+
+| Route | Performance (previous → current) | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| / | 100 → 100 | 100 | 100 | 69 | 0.8 s | 0.8 s | 80 ms | 0 |
+| /demos | 100 → 99 | 100 | 100 | 69 | 1.4 s | 1.8 s | 0 ms | 0 |
+| /demos/2 | 99 → 99 | 100 | 100 | 69 | 1.4 s | 1.8 s | 0 ms | 0 |
+
+Home LCP changed 0.9 → 0.8 s; gallery 1.1 → 1.8 s (+0.7 s) with TBT 80 → 0 ms; demo detail unchanged at 1.8 s. All current lab LCP measurements are at or below 1.8 s and CLS remains 0. The gallery score is one point lower; single-run variation cannot establish causality or statistical significance. Monitor gallery LCP, rather than introducing speculative optimizations. No observed regression in automated accessibility or best practices. SEO remains 69 on Basic Auth protected/noindex staging: public indexing checks remain deferred to the authorized release. These are lab scores, not field Core Web Vitals or a WCAG certification.
+
+### Accessibility and navigation regression
+
+| Test | Observed result |
+| --- | --- |
+| Edge desktop 100%, home, gallery and demo detail | Pass: shared navigation renders the seven entries; Projects and Demos are named links with the correct local destinations. |
+| Edge DevTools, 640 × 360 CSS px, /demos/2 | Pass: opened menu, eight Tab presses reached the theme button with fully visible focus and automatic menu scrolling; Space changed to light then dark; Escape closed the menu and restored visible focus to the toggle. |
+| Edge DevTools, 320 × 320 CSS px, /demos/2 | Pass: menu has a vertical scroll region; eight Tab presses revealed the complete last control and focus outline; Escape closed and restored toggle focus. |
+| Edge real browser zoom 400%, home, Windows Narrator active | Pass: cyan Narrator focus indicator and site focus ring on both Projects and Demos, then on the fully visible theme control after eight total Tabs from toggle. Escape closed and restored both focus indicators to toggle. |
+| Windows Narrator Speech Recap, home | Pass for new links and menu state: actual speech history showed “Main navigation navegación, Toggle menu, botón, expandido”, “vínculo, Projects”, “vínculo, Demos”, “vínculo, Insights”, “Toggle dark mode, botón de activación, activado” and “Toggle menu, botón, contraído”. Speech history verified visually; no audio recording. |
+
+QA-01 did **not** recur with seven destinations at tested heights and 400% zoom. No new accessibility blocker was detected in the sampled menu. Narrator was stopped; zoom restored to 100%, dark theme restored and DevTools/emulation closed. No live external demo opened, contact submitted or checklist lead created. Brave was minimized and its fresh retest could not be completed in this session; prior Brave results are not new-candidate evidence.
+
+### Release gate update
+
+**Navigation regression QA: pass on sampled staging routes and tested configurations.** The three Lighthouse runs and manual keyboard/actual Narrator checks are complete. Existing release limitations still apply: no physical iOS/Android devices, no Gecko or WebKit verification, no fresh Brave validation, no manual no-JS retest, and no public SEO checks. Production-specific migration, backup/restore and smoke gates need separate authorization; no production access/change or release occurred. The QA conclusion remains conditional, not universal accessibility/compatibility certification.
