@@ -36,18 +36,34 @@ class PortfolioStructureTest extends TestCase
             ->assertSee('href="#case-studies"', false);
     }
 
-    public function test_navigation_exposes_five_primary_destinations_once(): void
+    public function test_navigation_exposes_seven_primary_destinations_in_order_on_home_and_gallery(): void
     {
-        $response = $this->get('/')->assertOk();
-        $html = $response->getContent();
+        $expected = [
+            route('home').'#case-studies' => 'Work',
+            route('home').'#portfolio' => 'Projects',
+            route('demos.index') => 'Demos',
+            route('home').'#offers' => 'Services',
+            route('home').'#about' => 'About',
+            route('home').'#blog' => 'Insights',
+            route('home').'#contact' => 'Contact',
+        ];
 
-        foreach (config('portfolio.navigation') as $anchor => $label) {
-            $this->assertStringContainsString('href="'.route('home').'#'.$anchor.'"', $html);
-            $response->assertSee(__('portfolio.navigation.'.$label));
+        foreach (['/', route('demos.index')] as $url) {
+            $response = $this->get($url)->assertOk();
+            $html = $response->getContent();
+            $document = new \DOMDocument;
+            @$document->loadHTML($html, LIBXML_NONET);
+            $xpath = new \DOMXPath($document);
+            $links = $xpath->query('//*[@id="portfolio-navigation-panel"]//ul/li/a');
+            $actual = [];
+            foreach ($links as $link) {
+                $actual[$link->getAttribute('href')] = trim($link->textContent);
+            }
+
+            $this->assertCount(7, $links);
+            $this->assertSame($expected, $actual);
+            $this->assertSame(1, substr_count($html, 'id="portfolio-navigation-panel"'));
+            $response->assertSee('aria-controls="portfolio-navigation-panel"', false);
         }
-
-        $this->assertCount(5, config('portfolio.navigation'));
-        $this->assertSame(1, substr_count($html, 'id="portfolio-navigation-panel"'));
-        $response->assertSee('aria-controls="portfolio-navigation-panel"', false);
     }
 }

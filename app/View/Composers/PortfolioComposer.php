@@ -29,8 +29,12 @@ class PortfolioComposer
 
         $navLinks = [];
 
-        foreach (config('portfolio.navigation', []) as $anchor => $label) {
-            $navLinks[route('home').'#'.$anchor] = __('portfolio.navigation.'.$label);
+        foreach (config('portfolio.navigation', []) as $label => $destination) {
+            $href = route($destination['route'] ?? 'home');
+            if (isset($destination['fragment'])) {
+                $href .= '#'.$destination['fragment'];
+            }
+            $navLinks[$href] = __('portfolio.navigation.'.$label);
         }
 
         $pageSeo = $view->getData()['pageSeo'] ?? null;

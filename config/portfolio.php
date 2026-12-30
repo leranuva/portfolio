@@ -5,10 +5,12 @@ return [
     'calendly_hosts' => ['calendly.com', 'www.calendly.com'],
     // Keep existing fragment URLs to preserve inbound links.
     'navigation' => [
-        'case-studies' => 'work',
-        'offers' => 'services',
-        'about' => 'about',
-        'blog' => 'insights',
-        'contact' => 'contact',
+        'work' => ['fragment' => 'case-studies'],
+        'projects' => ['fragment' => 'portfolio'],
+        'demos' => ['route' => 'demos.index'],
+        'services' => ['fragment' => 'offers'],
+        'about' => ['fragment' => 'about'],
+        'insights' => ['fragment' => 'blog'],
+        'contact' => ['fragment' => 'contact'],
     ],
 ];

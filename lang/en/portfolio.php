@@ -4,6 +4,8 @@ return [
     'navigation' => [
         'label' => 'Main navigation',
         'work' => 'Work',
+        'projects' => 'Projects',
+        'demos' => 'Demos',
         'services' => 'Services',
         'about' => 'About',
         'insights' => 'Insights',
