@@ -47,6 +47,8 @@
 | Documento | Descripción |
 |-----------|-------------|
 | [DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md) | Guía para subir a Hostinger usando File Manager |
+| [PORTFOLIO_V2_RELEASE_PLAN.md](PORTFOLIO_V2_RELEASE_PLAN.md) | Plan de lanzamiento V2, puertas de salida, migración editorial, backup, smoke tests y rollback (no autoriza producción) |
+| [PORTFOLIO_V2_FINAL_QA.md](PORTFOLIO_V2_FINAL_QA.md) | QA final de staging y corrección QA-01 |
 
 ---
 
