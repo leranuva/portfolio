@@ -7,6 +7,7 @@ use App\Models\Counter;
 use App\Models\SiteSetting;
 use App\Models\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -43,6 +44,32 @@ class PortfolioPhase211Test extends TestCase
             ->assertOk()
             ->assertSee('Published article')
             ->assertSee(route('home').'#blog');
+    }
+
+    public function test_editorial_date_is_local_without_changing_publication_instant(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-30 04:00:00', 'UTC'));
+        $post = BlogPost::create([
+            'title' => 'Editorial midnight test',
+            'published_at' => '2026-12-30 03:30:00',
+        ]);
+        $future = BlogPost::create([
+            'title' => 'Scheduled article',
+            'published_at' => '2026-12-30 05:30:00',
+        ]);
+
+        $this->assertSame('2026-12-30 03:30:00', $post->fresh()->published_at->toDateTimeString());
+
+        $this->get('/')->assertOk()
+            ->assertSee('datetime="2026-12-29"', false)
+            ->assertSee('December 29, 2026')
+            ->assertDontSee($future->title);
+
+        $this->get(route('blog.show', $post->slug))->assertOk()
+            ->assertSee('datetime="2026-12-29"', false)
+            ->assertSee('December 29, 2026');
+
+        $this->get(route('blog.show', $future->slug))->assertNotFound();
     }
 
     public function test_empty_editorial_sections_and_safe_calendly_link(): void

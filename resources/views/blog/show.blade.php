@@ -14,9 +14,7 @@
         <div class="portfolio-container">
             <a href="{{ route('home').'#blog' }}" class="portfolio-detail__back">{{ __('portfolio.blog.back') }}</a>
             <header class="portfolio-detail__header">
-                @if($post->published_at)
-                    <time class="portfolio-work-label" datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('F j, Y') }}</time>
-                @endif
+                <x-portfolio.publication-date :post="$post" />
                 <h1 class="portfolio-detail__title">{{ $post->title }}</h1>
                 @if($post->excerpt)
                     <p class="portfolio-editorial-copy">{{ $post->excerpt }}</p>
