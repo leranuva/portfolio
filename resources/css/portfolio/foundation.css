@@ -286,6 +286,21 @@ html {
     box-shadow: var(--portfolio-shadow);
 }
 
+/* Keep every expanded mobile navigation control reachable in short viewports. */
+@media (width < 64rem) {
+    .portfolio-nav[data-open="true"] {
+        max-block-size: 100vh;
+        max-block-size: 100dvh;
+        overflow-y: auto;
+        scroll-padding-block: var(--portfolio-space-3);
+    }
+
+    /* Without JavaScript, allow the always-visible links to scroll with the document. */
+    html:not(.portfolio-js) .portfolio-nav {
+        position: relative;
+    }
+}
+
 @media (min-width: 64rem) {
     .portfolio-nav__inner { flex-wrap: nowrap; }
     .portfolio-nav__panel,
