@@ -42,3 +42,38 @@ The shared CSS `resources/css/portfolio/foundation.css` keeps `.portfolio-nav` s
 - Actual screen reader (Narrator/NVDA/VoiceOver): incomplete. Attempt to start Windows Narrator was blocked by active user input; no actual spoken feedback was validated. Keyboard and accessibility tree checks are not substitutes. No WCAG conformance certification claimed.
 - Previously documented production-specific backup/restore, content migration, private configuration and public SEO smoke gates remain subject to separate explicit authorization. No production launch performed.
 - Full QA is therefore **not closed**. Staging passes the sampled core functional routes and the prior CI, with one confirmed accessibility defect and explicit coverage gaps. Next: correct QA-01 in the feature branch, validate in staging and repeat the remaining accessibility checks before a release decision.
+
+
+## QA-01 remediation — 2026-12-29 (America/New_York)
+
+This addendum supersedes the QA-01 failure, the screen-reader gap for the tested menu, and the Lighthouse baseline above. It does not supersede the independent-engine, physical-device, or production release gates.
+
+- Application fix: [`6fd71de707f21b63a5ef9b1572c619494ada3468`](https://github.com/leranuva/portfolio/commit/6fd71de707f21b63a5ef9b1572c619494ada3468), on `feature/portfolio-v2` only. Shared foundation CSS bounds the expanded mobile navigation using vh/dvh, allows vertical overflow and scroll padding; no-JS navigation uses normal document flow. Existing JS and accessible names/states unchanged. No new dependencies or schema changes.
+- [CI #54, run 52674469998](https://github.com/leranuva/portfolio/actions/runs/52674469998): all four jobs completed successfully (PHP 8.3, PHP 8.4, isolated MySQL 8.0, formatting and Composer/npm audits). JS tests, PHP tests, asset builds and artifact upload passed. No new automated browser regression was added; manual regression evidence follows.
+- Exact CI artifact 18208404767 verified against GitHub ZIP SHA-256 `92379c84e1a5d3b2d425d1455a2fad4fd397a3cdd0b12ff944c4f6cf927ebcf6`; internal build tar checksum matched. Staging-only deployment used preflight checks, verified backup of old source/build and staging database, rollback trap and cache rebuild. Hostinger terminal returned `QA01_DEPLOYED_6fd71de` and application is live. Private backup path relative to staging root: `stage-pre-qa01-6fd71de`. This is a backup verification, not a fresh restore exercise.
+
+### Manual regression on the deployed candidate
+
+| Test | Result |
+| --- | --- |
+| Edge, actual 400% browser zoom, home (~426 × 326 CSS px) | Pass: expanded menu scrolls independently; six Tabs expose entire theme control and focus outline. Space switches themes in both directions; Escape closes and focuses toggle. |
+| Edge DevTools, 320 × 320 CSS px, /demos/2 | Pass: wheel exposes entire last control; six Tabs reach it with visible focus; Escape returns focus to toggle. |
+| Edge DevTools, 640 × 360 CSS px, /demos/2 | Pass: six Tabs reveal last control entirely, Escape restores focus. |
+| Edge desktop 100% | Pass: normal horizontal navigation rendered after restoring zoom and disabling emulation. |
+| Windows Narrator, Edge 400%, home | Pass for menu: real Narrator was activated and its cyan focus indicator tracked links and theme control. Its Speech Recap documented “Main navigation navegación, Toggle menu, botón, contraído”, “expandido”, Work, Services, About, Insights, Contact as vínculos, and “Toggle dark mode, botón de activación, activado” then “desactivado”. Enter opened; Space toggled theme; Escape closed and returned visual and Narrator focus. Audio capture was unavailable in this session, so actual announcements were verified through Narrator’s own speech history, not a recording or AX simulation. Narrator was stopped and original theme/zoom restored. |
+
+Post-fix Brave retest was not completed (window minimized); the earlier Brave coverage remains valid for its earlier candidate only. No-JS fallback was reviewed in source but not manually exercised. Physical devices and non-Chromium engines remain unresolved.
+
+### Fresh Lighthouse mobile results
+
+Edge DevTools Lighthouse 13.6.0, navigation mode, simulated Moto G Power; authenticated staging only, one run per route. Values are lab observations.
+
+| Route | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| / | 100 | 100 | 100 | 69 | 0.9 s | 0.9 s | 70 ms | 0 |
+| /demos | 100 | 100 | 100 | 69 | 0.8 s | 1.1 s | 80 ms | 0 |
+| /demos/2 | 99 | 100 | 100 | 69 | 1.4 s | 1.8 s | 0 ms | 0 |
+
+The previous two demo scores were reproduced, with no CLS regression; gallery LCP was lower in this run. SEO remains 69 under protected/noindex staging; this is not public SEO validation. A perfect automated accessibility score is not WCAG certification.
+
+**QA-01: resolved on the tested candidate; actual Narrator menu check passed.** The release is still conditional on previously documented device/engine and production-specific gates. No production access, deployment, merge, real form submission, security configuration change or new credential was performed.
