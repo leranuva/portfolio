@@ -32,7 +32,7 @@ return [
                 'technologies' => ['Laravel 12', 'Livewire', 'Tailwind CSS v4', 'Filament 5', 'REST APIs'],
             ],
             'flat-rate-imports-quoting-system' => [
-                'title' => 'Flat Rate Imports - Smart Import Quotation System',
+                'title' => 'Flat Rate Imports — Smart Import Quotation System',
                 'problem' => 'Customers in Ecuador needed a simple way to calculate import costs, select shipping methods, and track U.S. purchases, while admins required full control over products, taxes, and content.',
                 'solution' => 'Developed a Laravel 12 web application with Tailwind CSS & Alpine.js featuring a smart import quotation system, dynamic admin panel, theme management, shipment tracking, PDF export, and responsive Glassmorphism UI.',
                 'technologies' => ['Laravel 12', 'PHP 8.2+', 'MySQL', 'Tailwind CSS 3.1', 'Alpine.js 3.4', 'Vite', 'Blade components', 'jsPDF'],
@@ -128,7 +128,7 @@ return [
         'back' => 'Back to portfolio',
         'overview' => 'Project overview',
         'case' => 'Case study',
-        'video_title' => 'Project video - :title',
+        'video_title' => 'Project video — :title',
         'live' => 'View live project',
         'contact' => 'Discuss a project',
     ],
