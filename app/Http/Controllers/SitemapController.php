@@ -9,6 +9,6 @@ class SitemapController extends Controller
 {
     public function __invoke(PortfolioSitemap $sitemap): Response
     {
-        return response()->view('sitemap', ['urls' => $sitemap->urls()], 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        return response()->view('sitemap', ['urls' => $sitemap->urls()], 200, ['Content-Type' => 'application/xml']);
     }
 }
