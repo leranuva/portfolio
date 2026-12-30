@@ -120,3 +120,63 @@ jobs:
       - name: Audit npm dependencies
         if: ${{ always() }}
         run: npm audit --audit-level=info
+
+  mysql-release:
+    name: Release compatibility (MySQL 8.0)
+    if: github.ref == 'refs/heads/feature/portfolio-v2'
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ephemeral-ci-root
+          MYSQL_DATABASE: portfolio_ci
+          MYSQL_USER: portfolio_ci
+          MYSQL_PASSWORD: ephemeral-ci-only
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: ${{ job.services.mysql.ports[3306] }}
+      DB_DATABASE: portfolio_ci
+      DB_USERNAME: portfolio_ci
+      DB_PASSWORD: ephemeral-ci-only
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      CONTACT_NOTIFY_ADMIN: 'false'
+      LEAD_FOLLOWUP_EMAILS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_mysql, bcmath, zip, gd
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: Prepare ephemeral test configuration
+        run: cp .env.example .env
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Generate ephemeral application key
+        run: php artisan key:generate --force
+      - name: Build assets
+        run: npm ci && npm run build
+      - name: Verify MySQL connection and migrations
+        run: |
+          php artisan migrate --force
+          php artisan db:show --database=mysql
+      - name: Run PHP suite against isolated MySQL
+        run: php artisan test
